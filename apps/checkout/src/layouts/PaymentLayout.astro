@@ -1,0 +1,19 @@
+---
+// Nenhuma página que renderize dados de pagamento pode ser cacheada ou
+// vazar via referrer (seção 4 do plano). Aplicar isso em toda página de
+// checkout, não só nesta.
+Astro.response.headers.set('Cache-Control', 'no-store');
+Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+---
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <title>Checkout</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint-typecheck-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.13.1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.16.0
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Build
+        run: pnpm build
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.13.1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.16.0
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      # Testcontainers (packages/db, apps/api, apps/worker) sobe Postgres/Redis
+      # reais contra o Docker já disponível nos runners ubuntu-latest — sem
+      # mock de banco/fila, mesmo padrão usado localmente durante todo o
+      # projeto (nenhuma flag extra de Testcontainers é necessária aqui).
+      - name: Test (integration, real Postgres/Redis via Testcontainers)
+        run: pnpm test
+
+  # O pipeline de auditoria/SBOM/scanner (seção 13) entra quando essa tarefa
+  # existir — um job vazio aqui seria ruído, não um gate.

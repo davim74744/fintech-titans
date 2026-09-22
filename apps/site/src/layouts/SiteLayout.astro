@@ -1,0 +1,343 @@
+---
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · TitansHub</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0a0a10" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="skip-link-wrap">
+      <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    </div>
+
+    <header class="site-header">
+      <div class="shell site-header__inner">
+        <a class="brand" href="/" aria-label="TitansHub, página inicial">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+              <path
+                d="M12 2 3 7v6c0 5 3.8 8.4 9 9 5.2-.6 9-4 9-9V7l-9-5Z"
+                fill="currentColor"
+                opacity="0.18"
+              ></path>
+              <path
+                d="m12 2-9 5v6c0 5 3.8 8.4 9 9 5.2-.6 9-4 9-9V7l-9-5Z"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              ></path>
+              <path d="m8.5 12 2.5 2.5L16 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </span>
+          <span class="brand__name">TitansHub</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Navegação principal">
+          <a href="#como-funciona">Como funciona</a>
+          <a href="#seguranca">Segurança</a>
+          <a href="#precos">Preços</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+
+        <div class="site-header__actions">
+          <a class="btn btn--ghost" href="#">Entrar</a>
+          <a class="btn btn--primary" href="#cadastro">Criar conta</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="conteudo">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell site-footer__inner">
+        <div class="site-footer__brand">
+          <span class="brand__name">TitansHub</span>
+          <p>Checkout PIX para lojas e infoprodutos.</p>
+        </div>
+        <nav class="site-footer__links" aria-label="Links do rodapé">
+          <div>
+            <h3>Produto</h3>
+            <a href="#como-funciona">Como funciona</a>
+            <a href="#seguranca">Segurança</a>
+            <a href="#precos">Preços</a>
+          </div>
+          <div>
+            <h3>Recursos</h3>
+            <a href="/docs">Documentação</a>
+            <a href="#faq">FAQ</a>
+            <a href="/status">Status</a>
+          </div>
+          <div>
+            <h3>Conta</h3>
+            <a href="#">Entrar</a>
+            <a href="#cadastro">Criar conta</a>
+          </div>
+        </nav>
+      </div>
+      <div class="shell site-footer__legal">
+        <p>© {new Date().getFullYear()} TitansHub.</p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #0a0a10;
+    --bg-elevated: #121219;
+    --bg-elevated-2: #181820;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --text: #f4f4f6;
+    --text-secondary: #a3a3b3;
+    --text-muted: #6f6f82;
+
+    --brand: #8b5cf6;
+    --brand-strong: #7c3aed;
+    --brand-soft: rgba(139, 92, 246, 0.14);
+    --brand-border: rgba(139, 92, 246, 0.35);
+
+    --accent-blue: #3b82f6;
+    --success: #22c55e;
+    --warning: #eab308;
+    --danger: #ef4444;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+
+    --shell-width: 1160px;
+
+    color-scheme: dark;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    /* Inter — mesma fonte usada no painel agora (apps/panel), carregada via
+     * Google Fonts no <head> acima. */
+    font-family:
+      'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-feature-settings: 'tnum' 1;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    * {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* Achado real: navegadores NÃO herdam `font-family` do body em
+   * input/button/textarea/select por padrão (usam a fonte padrão do SO/UI
+   * do navegador) — mesmo ajuste feito em packages/ui/src/styles.css
+   * (apps/panel), aqui pro apps/site não usar essa mesma dependência. */
+  input,
+  button,
+  textarea,
+  select {
+    font-family: inherit;
+    font-size: inherit;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: var(--shell-width);
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+
+  .skip-link-wrap {
+    position: relative;
+  }
+  .skip-link {
+    position: absolute;
+    left: 12px;
+    top: -100px;
+    background: var(--brand);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    z-index: 100;
+    transition: top 120ms ease;
+  }
+  .skip-link:focus-visible {
+    top: 12px;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  /* Header */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(10, 10, 16, 0.8);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: 64px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: -0.01em;
+    margin-right: auto;
+  }
+  .brand__mark {
+    color: var(--brand);
+    display: inline-flex;
+  }
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+  .site-nav a:hover {
+    color: var(--text);
+  }
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  @media (max-width: 860px) {
+    .site-nav {
+      display: none;
+    }
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding-inline: 16px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    cursor: pointer;
+    min-height: 44px;
+  }
+  .btn--primary {
+    background: var(--brand);
+    color: #fff;
+  }
+  .btn--primary:hover {
+    background: var(--brand-strong);
+  }
+  .btn--ghost {
+    background: transparent;
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+  .btn--ghost:hover {
+    background: var(--bg-elevated);
+  }
+  .btn--lg {
+    height: 48px;
+    padding-inline: 22px;
+    font-size: 15px;
+  }
+
+  /* Footer */
+  .site-footer {
+    border-top: 1px solid var(--border);
+    margin-top: 96px;
+    padding-top: 56px;
+  }
+  .site-footer__inner {
+    display: flex;
+    justify-content: space-between;
+    gap: 48px;
+    flex-wrap: wrap;
+    padding-bottom: 40px;
+  }
+  .site-footer__brand p {
+    color: var(--text-muted);
+    font-size: 14px;
+    max-width: 260px;
+    margin-top: 8px;
+  }
+  .site-footer__links {
+    display: flex;
+    gap: 56px;
+    flex-wrap: wrap;
+  }
+  .site-footer__links h3 {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin: 0 0 12px;
+    font-weight: 600;
+  }
+  .site-footer__links a {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 14px;
+    padding: 6px 0;
+  }
+  .site-footer__links a:hover {
+    color: var(--text);
+  }
+  .site-footer__legal {
+    border-top: 1px solid var(--border);
+    padding-block: 20px;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+</style>

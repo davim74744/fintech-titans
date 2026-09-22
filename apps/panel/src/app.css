@@ -1,0 +1,833 @@
+/**
+ * CSS de composição específico do painel (layout de página) — o catálogo
+ * reutilizável de componentes/tokens vive em @fintech-titans/ui/styles.css,
+ * importado antes deste arquivo em main.tsx.
+ */
+
+/**
+ * Login em duas colunas (banner à esquerda, formulário à direita, separados
+ * por uma linha vertical reta). Passou por um corte diagonal em várias
+ * rodadas antes disso — o pedido final foi voltar pro corte vertical reto,
+ * mantendo cores/tamanhos já validados (2x na logo, cores exatas dos
+ * inputs/botão, azul-marinho no hover etc.), só simplificando a geometria.
+ * Cor azul-marinho em vez de roxo; tokens de cor ficam só aqui, escopados a
+ * `.ttx-login-split`: é uma prévia da direção visual, não uma troca da marca
+ * global (`--ttx-brand` do resto do painel continua roxo até essa decisão
+ * ser confirmada).
+ *
+ * A divisão em colunas só entra a partir de 700px. No celular o banner some
+ * de vez (pedido do usuário — a imagem é só de computador): só o formulário
+ * aparece, ocupando a tela inteira.
+ */
+.ttx-login-split {
+  --ttx-login-navy-deep: #040914;
+  --ttx-login-navy: #0a1633;
+  --ttx-login-navy-mid: #12276b;
+  --ttx-login-blue: #1d4ed8;
+  --ttx-login-blue-strong: #2547d6;
+  --ttx-login-cyan: #22d3ee;
+  /* Cor exata pedida pelo usuário (color picker) pro lado escuro/formulário
+   * — separada de `--ttx-login-navy-deep` de propósito, porque essa outra
+   * variável também é o primeiro stop do gradiente da cunha azul; trocar ela
+   * mudaria os dois lados, não só o preto. */
+  --ttx-login-black-side: #1b1925;
+
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--ttx-login-black-side);
+}
+
+.ttx-login-split__banner {
+  /* Escondido no celular de propósito (pedido do usuário: essa imagem é só
+   * de computador) — só volta a `flex` dentro do @media de 700px abaixo. */
+  display: none;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  height: 28vh;
+  min-height: 200px;
+  border-bottom: 1px solid var(--ttx-border);
+  background:
+    radial-gradient(circle at 30% 35%, rgba(34, 211, 238, 0.28), transparent 60%),
+    radial-gradient(circle at 70% 65%, rgba(29, 78, 216, 0.55), transparent 65%),
+    linear-gradient(135deg, var(--ttx-login-navy-deep) 0%, var(--ttx-login-navy) 100%);
+}
+.ttx-login-split__logo {
+  position: relative;
+  z-index: 1;
+  width: min(400px, 68%);
+  filter: drop-shadow(0 10px 26px rgba(0, 0, 0, 0.5));
+}
+/* `.ttx-login-split__logo` agora é o `<picture>` (ver LoginPage.tsx) — o
+ * `<img>` dentro só precisa preencher 100% dessa caixa já dimensionada. */
+.ttx-login-split__logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ttx-login-split__panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--ttx-login-black-side);
+  padding: var(--ttx-space-6);
+}
+
+.ttx-login-split__content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  /* +20% (era 360px), pedido do usuário — as coisas dentro do login (inputs,
+   * botão, textos) ficam maiores, então a coluna que as contém também
+   * precisa crescer, senão tudo colide/quebra linha. */
+  max-width: 432px;
+  margin: 0 auto;
+  /* `padding-bottom` bem maior que o topo desloca o centro (`justify-
+   * content:center` continua sendo quem centraliza — o padding só encolhe a
+   * caixa de baixo pra cima) — pedido do usuário pra tirar o formulário do
+   * meio exato da tela, mais pra cima (aumentado de novo, pedido do usuário
+   * pra subir mais um pouco). Responsivo em vh, não px fixo. */
+  padding-top: var(--ttx-space-4);
+  padding-bottom: 20vh;
+}
+
+@media (min-width: 700px) {
+  .ttx-login-split {
+    display: grid;
+    /* +20% (era 440px) — acompanha o crescimento de `.ttx-login-split__content`. */
+    grid-template-columns: 1fr min(528px, 100%);
+  }
+  .ttx-login-split__banner {
+    display: flex;
+    height: auto;
+    min-height: 0;
+    border-bottom: none;
+    /* A linha entre azul e preto: antes era um truque de clip-path duplicado
+     * (a cunha diagonal não dava pra "riscar" com uma borda comum). Reto que
+     * nem agora, é só uma borda simples — mesma cor usada nos inputs. */
+    border-right: 1px solid rgb(43 43 59 / 1);
+    /* `padding-bottom` maior que o topo desloca o centro do `align-items:
+     * center` pra cima (mesma técnica de `.ttx-login-split__content`
+     * abaixo) — pedido do usuário pra subir a logo dentro do banner
+     * (aumentado de novo, pedido do usuário pra subir mais um pouco). */
+    padding-top: var(--ttx-space-4);
+    padding-bottom: 16vh;
+  }
+  .ttx-login-split__logo {
+    /* Imagem com alpha de verdade (o usuário substituiu o arquivo por uma
+       versão sem fundo sólido). Sem cunha/diagonal pra brigar por espaço
+       agora, então centraliza de verdade nos dois eixos (o banner já é
+       flex + align-items/justify-content:center, sem precisar de nenhum
+       posicionamento absoluto), no tamanho 2x pedido antes. */
+    width: min(1050px, 72%);
+  }
+  .ttx-login-split__panel {
+    justify-content: center;
+    padding: var(--ttx-space-6) var(--ttx-space-8);
+  }
+  .ttx-login-split__content {
+    margin: 0 auto;
+  }
+  /* Referência só pra celular (pedido do usuário) — a partir daqui já é
+   * desktop, então some. */
+  .ttx-login-split__mobile-accent {
+    display: none;
+  }
+}
+
+/* Barra de gradiente decorativa no rodapé — só no celular (pedido do
+ * usuário, com cores do nosso projeto em vez das da imagem de referência
+ * que ele mandou). Mesmas variáveis do gradiente do banner (linha ~28), só
+ * numa faixa horizontal fixa colada no fim da tela. */
+.ttx-login-split__mobile-accent {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* +50% (era 6px), depois +70% (era 9px), pedido do usuário. */
+  height: 15px;
+  background: linear-gradient(
+    90deg,
+    var(--ttx-login-navy-mid) 0%,
+    var(--ttx-login-blue) 50%,
+    var(--ttx-login-cyan) 100%
+  );
+  pointer-events: none;
+}
+
+.ttx-login-split__mini-logo {
+  /* +20% (era 44px). */
+  width: 53px;
+  height: 53px;
+  border-radius: var(--ttx-radius-md);
+  /* Mais respiro (era var(--ttx-space-4), 16px, depois 28px) — pedido do
+   * usuário: com as coisas maiores (+20%), os espaços com o valor antigo
+   * ficavam apertados/colados; aumentado de novo pra dar mais distância até
+   * "Acesse sua conta"/"Criar conta" logo abaixo. */
+  margin-bottom: 72px;
+}
+
+.ttx-login-split__title {
+  /* +20% (era 20px). */
+  font-size: 24px;
+  font-weight: 700;
+  /* Mais respiro (era var(--ttx-space-4), depois 24px) — pedido do usuário
+   * pra dar mais distância até o campo de e-mail logo abaixo. */
+  margin: 0 0 40px;
+}
+
+.ttx-login-split .ttx-field {
+  /* Espaço entre campos maior que o padrão de `.ttx-field` (16px) — só
+   * nesta tela, não mexe no resto do painel. */
+  margin-bottom: 22px;
+}
+
+.ttx-login-split .ttx-field label {
+  /* +20% (era 13px, herdado de .ttx-field). */
+  font-size: 16px;
+}
+
+.ttx-login-split .ttx-field input {
+  /* Valores exatos pedidos pelo usuário (inspecionados via devtools) — fundo
+     opaco (não o `--ttx-bg-elevated` translúcido-ish padrão) e borda cinza
+     sólida em vez da borda translúcida branca padrão de `.ttx-field input`. */
+  background-color: rgb(19 19 27 / 1);
+  border-color: rgb(43 43 59 / 1);
+  transition: border-color 120ms ease;
+  /* +20% nos três (era height:44px, font-size:14px, padding-inline:12px). */
+  height: 53px;
+  font-size: 17px;
+  padding-inline: 14px;
+}
+.ttx-login-split .ttx-field input:hover {
+  /* Mesmo azul-marinho do botão "Entrar", pedido do usuário. */
+  border-color: var(--ttx-login-blue);
+}
+.ttx-login-split .ttx-field input:focus-visible {
+  /* Achado real ("borda dupla" que o usuário viu ao clicar): o anel global
+   * (:focus-visible em packages/ui/styles.css) usa `outline` com
+   * `outline-offset: 1px` — um outline por FORA da borda, separado por 1px
+   * de gap. Como a borda já fica azul no hover/foco, isso desenhava duas
+   * bordas visíveis (a do input + o anel, com um respiro fino entre elas em
+   * vez de uma só). Tira o outline inteiro e usa `box-shadow` sem blur
+   * (`0 0 0 Npx`) — esse desenha rente à borda, sem gap, então parece UMA
+   * borda só, só que mais grossa/com brilho. */
+  outline: none;
+  border-color: var(--ttx-login-blue);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.35);
+}
+.ttx-login-split .ttx-field input::placeholder {
+  color: var(--ttx-text-muted);
+}
+
+/* Ícone à esquerda (e-mail/nome/senha) — pedido do usuário pra "deixar
+ * 100%". `:hover`/`:focus-within` no wrapper em vez de `input:hover ~ ...`
+ * porque o ícone fica ANTES do input no DOM (position:absolute não depende
+ * de ordem, mas o combinador `~` só olha pra frente). */
+.ttx-login-split__icon-field {
+  position: relative;
+}
+.ttx-login-split__icon-field-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  color: var(--ttx-text-muted);
+  pointer-events: none;
+}
+.ttx-login-split__icon-field:hover .ttx-login-split__icon-field-icon,
+.ttx-login-split__icon-field:focus-within .ttx-login-split__icon-field-icon {
+  color: var(--ttx-login-blue);
+}
+/* Achado real: `.ttx-login-split .ttx-field input` (2 classes) tem mais
+ * especificidade que `.ttx-login-split__icon-field input` (1 classe) — o
+ * `padding-inline: 14px` de lá vencia e zerava o espaço do ícone aqui (e do
+ * olhinho da senha logo abaixo, que nunca funcionou por causa disso). Prefixo
+ * `.ttx-login-split .ttx-field` nos dois pra garantir empate/vitória. */
+.ttx-login-split .ttx-field .ttx-login-split__icon-field input {
+  /* Sem isto o input ficava com a largura padrão do navegador (~280px) em
+   * vez de preencher o campo (achado real: o wrapper esticava por flex, mas
+   * o `<input>` dentro dele não tinha `width` nenhum declarado — só o de
+   * senha tinha, por isso só ele ficava do tamanho certo). */
+  width: 100%;
+  padding-left: 46px;
+}
+
+.ttx-login-split__password-field {
+  position: relative;
+}
+.ttx-login-split .ttx-field .ttx-login-split__password-field input {
+  width: 100%;
+  /* Ícone de cadeado à esquerda, olhinho à direita — espaço nos dois lados. */
+  padding-left: 46px;
+  /* +20% (era 44px) — espaço pro botão olhinho maior. */
+  padding-right: 53px;
+}
+.ttx-login-split__password-toggle {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  /* `-50%` (metade da PRÓPRIA altura do botão), não um valor fixo em px —
+   * um deslocamento fixo (-14px) só centraliza por acaso, pra uma altura de
+   * input específica; `-50%` centraliza de verdade em qualquer tamanho,
+   * responsivo de verdade (achado: era esse o "bug" — ficava um pouco alto
+   * demais). */
+  transform: translateY(-50%);
+  /* +20% (era 32px). */
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: var(--ttx-radius-sm);
+  color: var(--ttx-text-muted);
+  cursor: pointer;
+}
+.ttx-login-split__password-toggle:hover {
+  color: var(--ttx-text);
+  background: var(--ttx-bg-elevated-2);
+}
+
+.ttx-login-split__forgot,
+.ttx-login-split__support {
+  background: none;
+  border: none;
+  padding: 0;
+  /* Azul-marinho (era --ttx-text-secondary, cinza), pedido do usuário. */
+  color: var(--ttx-login-blue);
+  /* +20% (era 13px). */
+  font-size: 16px;
+  cursor: not-allowed;
+}
+.ttx-login-split__forgot {
+  display: inline-block;
+  /* Menos puxado pra cima (era -8px) e mais respiro embaixo antes do botão
+   * (era var(--ttx-space-4), 16px) — mesmo pedido de mais espaço entre os
+   * elementos. */
+  margin: 0 0 24px;
+}
+.ttx-login-split__support {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  /* Espaço pedido pelo usuário abaixo do card "Crie sua conta" — mais um
+   * pouco além do primeiro ajuste (era 20px). */
+  margin-top: 32px;
+}
+
+.ttx-login-split .ttx-btn--primary {
+  /* Só a cor de repouso — hover/tap/cor por fase (carregando/certo/erro) é
+   * animado por `motion` (`motion/react`) em LoginPage.tsx, pedido explícito
+   * do usuário pra usar a biblioteca do plano em vez de CSS puro. */
+  background: var(--ttx-login-blue);
+}
+.ttx-login-split .ttx-btn--primary:focus-visible {
+  /* Mesmo achado do input (ver .ttx-field input:focus-visible acima): sem
+   * isto, o `outline` roxo global (packages/ui/styles.css) aparecia por
+   * cima do brilho azul do hover/tap do Motion ao clicar, parecendo uma
+   * segunda borda. `box-shadow` sem gap, cor certa, no lugar do outline. */
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.5);
+}
+.ttx-login-split .ttx-btn--primary:disabled {
+  /* O padrão de `.ttx-btn:disabled` (opacity: 0.6) foi pensado pra "não dá
+   * pra clicar agora", não pra "carregando"/"certo"/"errado" — aqui o botão
+   * fica desabilitado justamente nesses três estados, então manter a
+   * opacidade cheia deixa o ícone/cor nítidos em vez de meio apagados. */
+  opacity: 1;
+  cursor: default;
+}
+.ttx-login-split .ttx-btn {
+  /* +20% (era height:40px, min-height:44px, font-size:14px). */
+  height: 48px;
+  min-height: 53px;
+  font-size: 17px;
+}
+
+.ttx-login-split__error {
+  color: var(--ttx-danger);
+  /* +20% (era 13px). */
+  font-size: 16px;
+  margin: 0 0 24px;
+}
+
+/* Passo de verificação em duas etapas do login (LoginForm, step 'totp') —
+ * mesma paleta dos outros textos/links desta tela, mas SEM o `cursor:
+ * not-allowed` de `.ttx-login-split__forgot`/`__support`: esses dois botões
+ * ("usar código de backup"/"voltar") funcionam de verdade, não são
+ * placeholders "Em breve". */
+.ttx-login-split__mfa-hint {
+  color: var(--ttx-text-secondary);
+  font-size: 16px;
+  margin: 0 0 22px;
+}
+.ttx-login-split__link-button {
+  display: inline-block;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--ttx-login-blue);
+  font-size: 16px;
+  cursor: pointer;
+}
+.ttx-login-split__link-button:hover {
+  text-decoration: underline;
+}
+.ttx-login-split__passkey-btn {
+  margin-top: var(--ttx-space-3);
+}
+
+/* Pedido do usuário: borda no botão "Entrar"/"Criar conta" — só nesta tela,
+ * não no `.ttx-btn--primary` compartilhado pelo resto do painel. */
+.ttx-login-split .ttx-btn--primary {
+  border-color: var(--ttx-login-blue-strong);
+}
+
+/* Passo de TOTP (LoginForm, step 'totp') — sem banner, formulário sozinho
+ * centralizado na tela inteira (pedido do usuário). O grid de 2 colunas do
+ * `@media (min-width: 700px)` abaixo vira 1 coluna só; `.ttx-login-split__panel`
+ * (flex:1) preenche tudo, e `.ttx-login-split__content` (já `margin:0 auto`,
+ * `max-width:432px`) centraliza o formulário dentro dela — sem precisar de
+ * nenhum CSS novo pra isso, só tirar a segunda coluna do grid. */
+@media (min-width: 700px) {
+  .ttx-login-split.ttx-login-split--no-banner {
+    display: flex;
+  }
+}
+.ttx-login-split__totp-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.ttx-login-split__totp-form > * {
+  width: 100%;
+}
+
+/* Código de 6 dígitos em caixinhas (pedido do usuário) — um <input
+ * maxLength=1> por dígito, centralizado, mesma paleta azul-marinho dos
+ * outros campos desta tela. */
+.ttx-otp-input {
+  display: flex;
+  justify-content: center;
+  gap: var(--ttx-space-2);
+  margin: 0 0 24px;
+}
+.ttx-otp-input__cell {
+  width: 52px;
+  height: 60px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+  background-color: rgb(19 19 27 / 1);
+  border: 1px solid rgb(43 43 59 / 1);
+  border-radius: var(--ttx-radius-md);
+  color: var(--ttx-text);
+  transition: border-color 120ms ease;
+}
+.ttx-otp-input__cell:focus-visible {
+  outline: none;
+  border-color: var(--ttx-login-blue);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.35);
+}
+
+/* "Usar código de backup" (80%) + "Voltar" (20%) lado a lado, pedido do
+ * usuário — o de backup usa a mesma cara do botão de passkey (`.ttx-btn
+ * .ttx-btn--ghost`); o Voltar fica vermelho, mesma ideia mas sinalizando
+ * "sair deste passo". `flex: 4`/`flex: 1` dá exatamente 80/20 sem precisar
+ * calcular porcentagem com o `gap` no meio. */
+.ttx-login-split__totp-actions {
+  display: flex;
+  gap: var(--ttx-space-2);
+  margin-top: var(--ttx-space-3);
+}
+.ttx-login-split__backup-btn {
+  flex: 4;
+}
+.ttx-login-split__back-btn {
+  flex: 1;
+  background: transparent;
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.45);
+}
+.ttx-login-split__back-btn:hover {
+  background: rgba(239, 68, 68, 0.1);
+}
+
+/* Cloudflare Turnstile — só existe no DOM quando `enabled` (LoginPage.tsx);
+ * o próprio widget controla seu tamanho (iframe), isto só centraliza e dá
+ * respiro antes do botão. Em modo invisível o iframe fica praticamente sem
+ * dimensão nenhuma, então o espaço reservado aqui não faz diferença visual. */
+.ttx-login-split__turnstile {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 24px;
+}
+
+.ttx-login-split__divider {
+  border: none;
+  border-top: 1px solid rgb(43 43 59 / 1);
+  /* Mais respiro acima do botão (era var(--ttx-space-6), 24px). */
+  margin: 32px 0 0;
+}
+
+.ttx-login-split__switch-card {
+  /* Mais respiro abaixo da linha (era var(--ttx-space-6), 24px). */
+  margin-top: 28px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ttx-space-3);
+  text-align: left;
+  /* Mesma cor pedida pro fundo (era --ttx-bg-elevated). */
+  background: rgb(43 43 59 / 1);
+  border: 1px solid var(--ttx-border-strong);
+  border-radius: var(--ttx-radius-md);
+  /* +20% (era var(--ttx-space-3)/var(--ttx-space-4), 12px/16px). */
+  padding: 14px 19px;
+  color: var(--ttx-text);
+  cursor: pointer;
+}
+.ttx-login-split__switch-card:hover {
+  border-color: var(--ttx-login-blue);
+}
+.ttx-login-split__switch-card:hover svg {
+  color: var(--ttx-login-blue);
+}
+.ttx-login-split__switch-card:focus-visible {
+  /* Mesmo achado do input/botão "Entrar" (ver comentários acima) — outline
+   * global roxo com gap por cima da borda que já fica azul no hover. */
+  outline: none;
+  border-color: var(--ttx-login-blue);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.35);
+}
+.ttx-login-split__switch-card strong {
+  display: block;
+  /* +20% (era 13px). */
+  font-size: 16px;
+  /* Azul-marinho (era --ttx-login-cyan), pedido do usuário. */
+  color: var(--ttx-login-blue);
+  font-weight: 600;
+}
+.ttx-login-split__switch-card span {
+  display: block;
+  /* +20% (era 13px). */
+  font-size: 16px;
+  color: var(--ttx-text-secondary);
+}
+
+.ttx-user-menu {
+  display: flex;
+  align-items: center;
+  gap: var(--ttx-space-3);
+  font-size: 14px;
+}
+.ttx-user-menu__name {
+  color: var(--ttx-text-secondary);
+}
+
+.ttx-org-switcher {
+  color: var(--ttx-text-muted);
+  font-size: 13px;
+}
+
+.ttx-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ttx-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.ttx-table th {
+  text-align: left;
+  color: var(--ttx-text-muted);
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: var(--ttx-space-2) var(--ttx-space-3);
+  border-bottom: 1px solid var(--ttx-border);
+}
+.ttx-table td {
+  padding: var(--ttx-space-3);
+  border-bottom: 1px solid var(--ttx-border);
+}
+
+.ttx-inline-form {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--ttx-space-3);
+  margin-bottom: var(--ttx-space-6);
+}
+.ttx-inline-form .ttx-field {
+  margin-bottom: 0;
+  flex: 1;
+}
+
+/* SettingsPage.tsx — ativação/desativação de MFA (TOTP). */
+.ttx-form-error {
+  color: var(--ttx-danger);
+  font-size: 14px;
+  margin: var(--ttx-space-2) 0 0;
+}
+.ttx-mfa-qr {
+  display: block;
+  width: 200px;
+  height: 200px;
+  border-radius: var(--ttx-radius-sm);
+  background: #fff;
+  padding: var(--ttx-space-3);
+  margin: 0 0 var(--ttx-space-3);
+}
+.ttx-mfa-secret {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  color: var(--ttx-text-secondary);
+  word-break: break-all;
+  margin: 0 0 var(--ttx-space-4);
+}
+.ttx-mfa-backup-codes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ttx-space-2);
+  list-style: none;
+  padding: var(--ttx-space-3);
+  margin: 0 0 var(--ttx-space-3);
+  background: var(--ttx-bg);
+  border: 1px solid var(--ttx-border);
+  border-radius: var(--ttx-radius-sm);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+}
+.ttx-mfa-actions {
+  display: flex;
+  gap: var(--ttx-space-2);
+  margin-top: var(--ttx-space-4);
+}
+.ttx-passkey-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--ttx-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ttx-space-2);
+}
+.ttx-passkey-list__item {
+  display: flex;
+  align-items: center;
+  gap: var(--ttx-space-3);
+  padding: var(--ttx-space-3);
+  border: 1px solid var(--ttx-border);
+  border-radius: var(--ttx-radius-sm);
+  background: var(--ttx-bg);
+}
+.ttx-passkey-list__icon {
+  display: inline-flex;
+  color: var(--ttx-text-muted);
+}
+.ttx-passkey-list__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.ttx-passkey-list__info span {
+  font-size: 13px;
+  color: var(--ttx-text-muted);
+}
+.ttx-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+.ttx-modal {
+  width: min(360px, 90vw);
+}
+.ttx-modal h2 {
+  margin: 0 0 var(--ttx-space-3);
+  font-size: 16px;
+}
+.ttx-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ttx-space-2);
+  margin-top: var(--ttx-space-4);
+}
+
+.ttx-notif-bell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--ttx-radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ttx-text-secondary);
+  cursor: pointer;
+}
+.ttx-notif-bell:hover {
+  background: var(--ttx-bg-elevated);
+  color: var(--ttx-text);
+}
+.ttx-notif-bell__badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--ttx-danger);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+.ttx-notif-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: default;
+}
+
+.ttx-notif-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(360px, 90vw);
+  max-height: 420px;
+  overflow-y: auto;
+  z-index: 46;
+  padding: var(--ttx-space-2);
+}
+.ttx-notif-popover__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ttx-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: var(--ttx-space-2) var(--ttx-space-2) var(--ttx-space-1);
+}
+
+.ttx-notif-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: var(--ttx-radius-sm);
+  padding: var(--ttx-space-2);
+  cursor: pointer;
+}
+.ttx-notif-item:hover {
+  background: var(--ttx-bg-elevated-2);
+}
+.ttx-notif-item--unread {
+  background: var(--ttx-brand-soft);
+}
+.ttx-notif-item__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ttx-text);
+  display: flex;
+  align-items: center;
+  gap: var(--ttx-space-2);
+}
+.ttx-notif-item__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ttx-brand);
+  flex-shrink: 0;
+}
+.ttx-notif-item__date {
+  font-size: 12px;
+  color: var(--ttx-text-muted);
+  margin-top: 2px;
+}
+
+/**
+ * Sonner (toast global, App.tsx) — barra de progresso animada (a lib não vem
+ * com isso pronto). `animation-duration` aqui precisa bater com a prop
+ * `duration` do `<Toaster>` em App.tsx — os dois valores são o mesmo número
+ * (4000ms) por enquanto não existe uma forma de ler a duração real de cada
+ * toast em CSS. A largura maior (`--width`) vai como prop `style` no
+ * `<Toaster>`, não aqui: a lib já define esse custom property inline no
+ * próprio elemento, então uma regra de stylesheet sem `!important` perde.
+ *
+ * Cores de erro/sucesso são nossas, não o `richColors` da lib (removido do
+ * `<Toaster>`): o preset dark do Sonner pra erro é um vinho bem escuro
+ * (`hsl(358 76% 10%)`), não o vermelho vivo que o produto usa em outro
+ * lugar (`--ttx-danger`). Em vez de `!important`, repetimos `[data-styled]`
+ * (e, pro texto, também `[data-type]`) nos seletores abaixo só pra ganhar
+ * mais especificidade que a regra base da lib (que já usa
+ * `[data-sonner-toast][data-styled='true']`) — nada aqui muda o que os
+ * atributos fazem, é puro empate de especificidade resolvido sem gambiarra.
+ */
+[data-sonner-toast] {
+  overflow: hidden;
+}
+[data-sonner-toast][data-styled="true"][data-type="error"] {
+  background: var(--ttx-danger);
+  border-color: #b91c1c;
+}
+[data-sonner-toast][data-styled="true"][data-type="success"] {
+  background: var(--ttx-success);
+  border-color: #15803d;
+}
+[data-sonner-toast][data-styled="true"][data-type="error"] [data-title],
+[data-sonner-toast][data-styled="true"][data-type="error"] [data-description],
+[data-sonner-toast][data-styled="true"][data-type="success"] [data-title],
+[data-sonner-toast][data-styled="true"][data-type="success"] [data-description] {
+  color: #ffffff;
+}
+[data-sonner-toast]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: currentColor;
+  opacity: 0.4;
+  animation: ttx-toast-progress 4000ms linear forwards;
+}
+[data-sonner-toast]:hover::after,
+[data-sonner-toast][data-expanded="true"]::after {
+  animation-play-state: paused;
+}
+@keyframes ttx-toast-progress {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0%;
+  }
+}

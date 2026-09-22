@@ -1,0 +1,462 @@
+/**
+ * Tokens + estilos dos componentes do catálogo (seção 5.2 do plano). Um
+ * arquivo só, consumido via `@fintech-titans/ui/styles.css` (ver "exports"
+ * no package.json) — este pacote builda com `tsc` puro, sem bundler, então
+ * CSS não passa pelo build de tipos; quem importa (apps/panel) resolve o
+ * arquivo direto do workspace via Vite. Mesma paleta de
+ * apps/site/src/layouts/SiteLayout.astro — é a mesma marca (TitansHub).
+ */
+
+:root {
+  /* Mesma cor do lado escuro do login (`--ttx-login-black-side` em
+   * apps/panel/src/app.css) — pedido do usuário: essa passa a ser a cor
+   * principal de fundo do painel inteiro, não só da tela de login. */
+  --ttx-bg: #1b1925;
+  --ttx-bg-elevated: #121219;
+  --ttx-bg-elevated-2: #181820;
+  --ttx-border: rgba(255, 255, 255, 0.08);
+  --ttx-border-strong: rgba(255, 255, 255, 0.14);
+  --ttx-text: #f4f4f6;
+  --ttx-text-secondary: #a3a3b3;
+  --ttx-text-muted: #6f6f82;
+
+  --ttx-brand: #8b5cf6;
+  --ttx-brand-strong: #7c3aed;
+  --ttx-brand-soft: rgba(139, 92, 246, 0.14);
+  --ttx-brand-border: rgba(139, 92, 246, 0.35);
+
+  --ttx-accent-blue: #3b82f6;
+  --ttx-success: #22c55e;
+  --ttx-success-soft: rgba(34, 197, 94, 0.14);
+  --ttx-warning: #eab308;
+  --ttx-warning-soft: rgba(234, 179, 8, 0.14);
+  --ttx-danger: #ef4444;
+  --ttx-danger-soft: rgba(239, 68, 68, 0.14);
+
+  --ttx-space-1: 4px;
+  --ttx-space-2: 8px;
+  --ttx-space-3: 12px;
+  --ttx-space-4: 16px;
+  --ttx-space-6: 24px;
+  --ttx-space-8: 32px;
+
+  --ttx-radius-sm: 8px;
+  --ttx-radius-md: 12px;
+  --ttx-radius-lg: 20px;
+
+  --ttx-sidebar-width: 240px;
+  --ttx-header-height: 64px;
+
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --ttx-bg: #f7f7fb;
+  --ttx-bg-elevated: #ffffff;
+  --ttx-bg-elevated-2: #f0f0f6;
+  --ttx-border: rgba(10, 10, 16, 0.08);
+  --ttx-border-strong: rgba(10, 10, 16, 0.14);
+  --ttx-text: #111116;
+  --ttx-text-secondary: #4b4b5a;
+  --ttx-text-muted: #7a7a8c;
+
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ttx-bg);
+  color: var(--ttx-text);
+  /* Inter — a mesma família que grandes produtos (GitHub, Stripe, Linear,
+   * Figma) usam pra UI; carregada via Google Fonts no <head> de cada app
+   * (apps/panel/index.html, apps/site's SiteLayout.astro). Pilha de sistema
+   * como fallback caso a fonte não carregue ainda. */
+  font-family:
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-feature-settings: "tnum" 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Achado real: navegadores NÃO herdam `font-family` do body em
+ * input/button/textarea/select por padrão (usam a fonte padrão do SO/UI do
+ * navegador) — por isso o texto digitado num campo aparecia numa fonte
+ * diferente da Inter usada no resto da página, em todo `apps/panel` e
+ * `apps/site` (pedido do usuário: a mesma fonte "de tudo do nosso site"). */
+input,
+button,
+textarea,
+select {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ttx-brand);
+  outline-offset: 2px;
+}
+
+.ttx-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* AppShell */
+.ttx-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: var(--ttx-sidebar-width) 1fr;
+  grid-template-rows: var(--ttx-header-height) 1fr;
+  grid-template-areas: "header header" "nav main";
+}
+
+.ttx-shell__skip-link {
+  position: absolute;
+  left: 12px;
+  top: -100px;
+  background: var(--ttx-brand);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: var(--ttx-radius-sm);
+  z-index: 100;
+  transition: top 120ms ease;
+}
+.ttx-shell__skip-link:focus-visible {
+  top: 12px;
+}
+
+.ttx-shell__header {
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  gap: var(--ttx-space-4);
+  height: var(--ttx-header-height);
+  padding-inline: var(--ttx-space-4);
+  border-bottom: 1px solid var(--ttx-border);
+  background: rgba(10, 10, 16, 0.8);
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.ttx-shell__nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--ttx-radius-sm);
+  border: 1px solid var(--ttx-border-strong);
+  background: transparent;
+  cursor: pointer;
+}
+
+.ttx-shell__brand {
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  color: var(--ttx-text);
+}
+
+.ttx-shell__header-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--ttx-space-3);
+}
+
+.ttx-shell__nav {
+  grid-area: nav;
+  border-right: 1px solid var(--ttx-border);
+  padding: var(--ttx-space-4) var(--ttx-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ttx-space-1);
+  overflow-y: auto;
+}
+
+.ttx-shell__main {
+  grid-area: main;
+  padding: var(--ttx-space-6);
+  min-width: 0;
+}
+
+.ttx-shell__backdrop {
+  display: none;
+  border: none;
+  padding: 0;
+  cursor: default;
+}
+
+@media (max-width: 860px) {
+  .ttx-shell {
+    grid-template-columns: 1fr;
+    grid-template-areas: "header" "main";
+  }
+  .ttx-shell__nav-toggle {
+    display: inline-flex;
+  }
+  .ttx-shell__nav {
+    position: fixed;
+    inset: var(--ttx-header-height) auto 0 0;
+    width: min(280px, 84vw);
+    background: var(--ttx-bg-elevated);
+    transform: translateX(-100%);
+    transition: transform 160ms ease;
+    z-index: 40;
+  }
+  .ttx-shell[data-mobile-nav-open] .ttx-shell__nav {
+    transform: translateX(0);
+  }
+  .ttx-shell[data-mobile-nav-open] .ttx-shell__backdrop {
+    display: block;
+    position: fixed;
+    inset: var(--ttx-header-height) 0 0 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 35;
+  }
+  .ttx-shell__main {
+    padding: var(--ttx-space-4);
+  }
+}
+
+/* Nav links */
+.ttx-nav-link {
+  display: flex;
+  align-items: center;
+  gap: var(--ttx-space-2);
+  padding: var(--ttx-space-2) var(--ttx-space-3);
+  border-radius: var(--ttx-radius-sm);
+  color: var(--ttx-text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  min-height: 40px;
+}
+.ttx-nav-link:hover {
+  background: var(--ttx-bg-elevated);
+  color: var(--ttx-text);
+}
+.ttx-nav-link--active {
+  background: var(--ttx-brand-soft);
+  color: var(--ttx-text);
+  border: 1px solid var(--ttx-brand-border);
+}
+.ttx-nav-section-title {
+  padding: var(--ttx-space-3) var(--ttx-space-3) var(--ttx-space-1);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ttx-text-muted);
+}
+
+/* PageHeader */
+.ttx-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ttx-space-4);
+  margin-bottom: var(--ttx-space-6);
+  flex-wrap: wrap;
+}
+.ttx-page-header__title {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.ttx-page-header__description {
+  margin: var(--ttx-space-1) 0 0;
+  color: var(--ttx-text-secondary);
+  font-size: 14px;
+}
+.ttx-page-header__actions {
+  display: flex;
+  gap: var(--ttx-space-2);
+}
+
+/* Region states: empty/error/forbidden/loading */
+.ttx-region-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--ttx-space-2);
+  padding: var(--ttx-space-8) var(--ttx-space-4);
+  border: 1px dashed var(--ttx-border-strong);
+  border-radius: var(--ttx-radius-md);
+  color: var(--ttx-text-secondary);
+}
+.ttx-region-state__title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ttx-text);
+  margin: 0;
+}
+.ttx-region-state__description {
+  font-size: 14px;
+  margin: 0;
+  max-width: 40ch;
+}
+.ttx-region-state--error {
+  border-color: var(--ttx-danger);
+  background: var(--ttx-danger-soft);
+}
+.ttx-region-state--forbidden {
+  border-color: var(--ttx-warning);
+  background: var(--ttx-warning-soft);
+}
+
+.ttx-loading-region {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ttx-space-2);
+  padding: var(--ttx-space-8) var(--ttx-space-4);
+  color: var(--ttx-text-secondary);
+  font-size: 14px;
+}
+.ttx-spinner {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--ttx-border-strong);
+  border-top-color: var(--ttx-brand);
+  animation: ttx-spin 700ms linear infinite;
+}
+@keyframes ttx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* StatusBadge */
+.ttx-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+.ttx-status-badge--neutral {
+  background: var(--ttx-bg-elevated-2);
+  color: var(--ttx-text-secondary);
+  border-color: var(--ttx-border-strong);
+}
+.ttx-status-badge--success {
+  background: var(--ttx-success-soft);
+  color: var(--ttx-success);
+}
+.ttx-status-badge--warning {
+  background: var(--ttx-warning-soft);
+  color: var(--ttx-warning);
+}
+.ttx-status-badge--danger {
+  background: var(--ttx-danger-soft);
+  color: var(--ttx-danger);
+}
+.ttx-status-badge--brand {
+  background: var(--ttx-brand-soft);
+  color: var(--ttx-brand);
+  border-color: var(--ttx-brand-border);
+}
+
+/* Buttons (reaproveitado de apps/site) */
+.ttx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  min-height: 44px;
+  padding-inline: 16px;
+  border-radius: var(--ttx-radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.ttx-btn--primary {
+  background: var(--ttx-brand);
+  color: #fff;
+}
+.ttx-btn--primary:hover {
+  background: var(--ttx-brand-strong);
+}
+.ttx-btn--ghost {
+  background: transparent;
+  color: var(--ttx-text);
+  border-color: var(--ttx-border-strong);
+}
+.ttx-btn--ghost:hover {
+  background: var(--ttx-bg-elevated);
+}
+.ttx-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Formulários simples (login) */
+.ttx-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: var(--ttx-space-4);
+}
+.ttx-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ttx-text-secondary);
+}
+.ttx-field input {
+  height: 44px;
+  padding-inline: var(--ttx-space-3);
+  border-radius: var(--ttx-radius-sm);
+  border: 1px solid var(--ttx-border-strong);
+  background: var(--ttx-bg-elevated);
+  color: var(--ttx-text);
+  font-size: 14px;
+}
+.ttx-field input:focus-visible {
+  outline: 2px solid var(--ttx-brand);
+  outline-offset: 1px;
+}
+
+.ttx-card {
+  background: var(--ttx-bg-elevated);
+  border: 1px solid var(--ttx-border);
+  border-radius: var(--ttx-radius-md);
+  padding: var(--ttx-space-4);
+}

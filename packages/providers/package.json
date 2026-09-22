@@ -1,0 +1,20 @@
+{
+  "name": "@fintech-titans/providers",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "clean": "rimraf dist"
+  },
+  "dependencies": {
+    "@fintech-titans/money": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "rimraf": "6.1.3"
+  }
+}

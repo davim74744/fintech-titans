@@ -1,0 +1,136 @@
+# Compose local/dev (seção 14.1 do plano). Não é uma topologia de produção:
+# sem HA, sem Postgres/Redis gerenciados, sem pinning por digest ainda —
+# ver docs/adr/001-stack.md.
+name: fintech-titans
+
+networks:
+  edge:
+  app:
+  data:
+
+volumes:
+  postgres-data:
+  static-panel:
+  static-site:
+
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    networks: [edge, app]
+    ports:
+      - "8443:443"
+      - "8080:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - static-panel:/srv/panel:ro
+      - static-site:/srv/site:ro
+    depends_on: [api, checkout]
+
+  checkout:
+    build:
+      context: ..
+      dockerfile: apps/checkout/Dockerfile
+    networks: [app]
+    environment:
+      NODE_ENV: development
+      HOST: 0.0.0.0
+      PORT: "4321"
+    depends_on: [api]
+
+  # Achado real (verificação estrutural pós-login, cruzando docs/adr/003-rls.md
+  # com este arquivo): a ADR afirma "a aplicação inteira conecta como
+  # `app_runtime` — nunca como a role dona", mas `api`/`worker` aqui conectavam
+  # direto como `app` (a role DONA das tabelas, `POSTGRES_USER` abaixo) — dono
+  # ignora RLS por padrão no Postgres, e nenhuma tabela usa `FORCE ROW LEVEL
+  # SECURITY`. `bootstrapRuntimeRole` (dá LOGIN+senha real pra `app_runtime`,
+  # que a migration 0001 cria só como role "nua") só era chamado pelos testes
+  # de integração — nunca por este compose. Este serviço roda os dois passos
+  # que faltavam (migrations + bootstrap da role) contra o Postgres real do
+  # serviço `postgres`, uma vez, antes de `api`/`worker` subirem.
+  migrate:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+      target: build
+    networks: [data]
+    working_dir: /repo
+    environment:
+      DATABASE_OWNER_URL: postgres://app:app@postgres:5432/app
+      APP_RUNTIME_PASSWORD: app_runtime_dev_password
+    command: ["pnpm", "--filter", "@fintech-titans/db", "db:migrate-and-bootstrap"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    networks: [app, data]
+    environment:
+      NODE_ENV: development
+      PORT: "3000"
+      DATABASE_URL: postgres://app_runtime:app_runtime_dev_password@postgres:5432/app
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    build:
+      context: ..
+      dockerfile: apps/worker/Dockerfile
+    networks: [app, data]
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgres://app_runtime:app_runtime_dev_password@postgres:5432/app
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  postgres:
+    image: postgres:18-alpine
+    networks: [data]
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    volumes:
+      # Achado real (testando este compose pela primeira vez, verificação
+      # estrutural pós-login): montar em `/var/lib/postgresql/data` faz a
+      # imagem `postgres:18-alpine` recusar subir ("Error: ... appears to be
+      # PostgreSQL data in /var/lib/postgresql/data (unused mount/volume)")
+      # — a partir da 18, a imagem espera o volume no diretório PAI
+      # (`/var/lib/postgresql`), pra caber o layout versionado do
+      # pg_ctlcluster. Nada disso tinha sido testado antes; este compose
+      # nunca tinha sido rodado de ponta a ponta.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7.4-alpine
+    networks: [data]
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+# O serviço `migration` mencionado aqui antes já existe agora (`migrate`,
+# acima — T05/T07 trouxeram RLS e migrations reais, então deixou de ser um
+# job vazio). Ainda adiado: `otel-collector` (seção 15 do plano) — só
+# adicionar quando T23 conectar tracing de verdade.

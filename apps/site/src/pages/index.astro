@@ -1,0 +1,421 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const steps = [
+  {
+    title: 'Sua loja cria a sessão',
+    text: 'Uma chamada de API a partir do seu backend gera uma sessão de checkout com os itens e o valor — sem exigir que o comprador crie conta.',
+  },
+  {
+    title: 'O comprador paga por PIX',
+    text: 'QR code e copia-e-cola gerados na hora, com expiração clara e status atualizado automaticamente, sem o comprador precisar atualizar a página.',
+  },
+  {
+    title: 'Sua loja é avisada',
+    text: 'Webhook assinado confirma o pagamento para o seu sistema, com reenvio automático em caso de falha e histórico de entregas.',
+  },
+  {
+    title: 'Você acompanha e saca',
+    text: 'Painel com transações, conciliação e saque para sua conta, com autenticação reforçada em operações sensíveis.',
+  },
+];
+
+const features = [
+  {
+    title: 'Checkout PIX',
+    text: 'QR code e copia-e-cola no domínio da sua loja, com tema personalizável e sem redirecionar o comprador para outro serviço.',
+  },
+  {
+    title: 'API e webhooks',
+    text: 'Endpoints REST documentados, idempotência em toda operação de criação e webhooks assinados para o seu backend.',
+  },
+  {
+    title: 'Painel financeiro',
+    text: 'Transações, status de cada pagamento e histórico de saques em um só lugar, com atualização automática por SSE.',
+  },
+  {
+    title: 'Domínio próprio',
+    text: 'Aponte um subdomínio da sua loja para o checkout, com certificado emitido e validado automaticamente.',
+  },
+  {
+    title: 'Notificações',
+    text: 'Central de notificações com histórico, não só um toast que some — saques, divergências e alertas de segurança ficam registrados.',
+  },
+  {
+    title: 'Equipe e permissões',
+    text: 'Convide sua equipe com papéis específicos (financeiro, desenvolvimento, leitura) sem dividir a mesma senha.',
+  },
+];
+
+const securityPoints = [
+  {
+    title: 'Autenticação com passkey e MFA',
+    text: 'Login por senha com opção de passkey e segundo fator (TOTP) — obrigatório para ações administrativas sensíveis.',
+  },
+  {
+    title: 'Isolamento por organização',
+    text: 'Toda API, toda fila e toda consulta ao banco verificam o dono do recurso no servidor — permissão de tela nunca é a única barreira.',
+  },
+  {
+    title: 'Credenciais cifradas',
+    text: 'Credenciais de integração são cifradas com chave externa ao banco de dados, nunca guardadas em texto simples.',
+  },
+  {
+    title: 'Auditoria de operações sensíveis',
+    text: 'Concessão de acesso administrativo, alteração de dados de saque e ajustes financeiros ficam registrados com autor e motivo.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'A TitansHub processa o pagamento diretamente?',
+    a: 'Não. A liquidação do PIX é feita por um parceiro de pagamento homologado; a TitansHub cuida do checkout, da API, da conciliação e do painel.',
+  },
+  {
+    q: 'Preciso pedir para o comprador criar uma conta?',
+    a: 'Não. A sessão de checkout é vinculada ao pedido da sua loja — o comprador só informa o que for necessário para pagar.',
+  },
+  {
+    q: 'Dá para usar meu próprio domínio no checkout?',
+    a: 'Sim, um domínio próprio pode ser configurado por loja; a validação de propriedade e o certificado são automáticos.',
+  },
+  {
+    q: 'Cartão de crédito e boleto estão no roteiro?',
+    a: 'Hoje o produto é focado em PIX. Outros meios de pagamento não estão no escopo atual.',
+  },
+];
+---
+
+<SiteLayout
+  title="Checkout PIX para lojas e infoprodutos"
+  description="Checkout PIX, API para lojas próprias, painel financeiro e domínio próprio — sem marketplace, sem cartão."
+>
+  <section class="hero">
+    <div class="shell hero__inner">
+      <p class="eyebrow">Checkout PIX</p>
+      <h1>PIX no seu checkout, sem reconstruir sua loja</h1>
+      <p class="hero__lede">
+        Uma API para criar sessões de pagamento, um checkout com QR code e copia-e-cola no seu
+        domínio, e um painel para acompanhar tudo — feito para lojas de produtos físicos e
+        infoprodutos que já têm carrinho, estoque e área de membros próprios.
+      </p>
+      <div class="hero__actions">
+        <a class="btn btn--primary btn--lg" href="#cadastro">Criar conta</a>
+        <a class="btn btn--ghost btn--lg" href="/docs">Ver documentação</a>
+      </div>
+      <p class="hero__note">Em fase inicial de homologação com parceiro de pagamento.</p>
+    </div>
+  </section>
+
+  <section id="como-funciona" class="section">
+    <div class="shell">
+      <h2>Como funciona</h2>
+      <p class="section__lede">Da criação da sessão até o saque, em quatro etapas.</p>
+      <ol class="steps">
+        {
+          steps.map((step, i) => (
+            <li class="steps__item">
+              <span class="steps__index">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section id="recursos" class="section section--alt">
+    <div class="shell">
+      <h2>O que vem incluído</h2>
+      <div class="cards">
+        {
+          features.map((feature) => (
+            <div class="card">
+              <h3>{feature.title}</h3>
+              <p>{feature.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="seguranca" class="section">
+    <div class="shell">
+      <h2>Segurança</h2>
+      <p class="section__lede">
+        Medidas concretas do desenho do produto — não selos ou promessas genéricas.
+      </p>
+      <div class="cards cards--2">
+        {
+          securityPoints.map((point) => (
+            <div class="card card--security">
+              <h3>{point.title}</h3>
+              <p>{point.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="precos" class="section section--alt">
+    <div class="shell shell--narrow">
+      <h2>Preços</h2>
+      <div class="pricing-note">
+        <p>
+          Ainda não publicamos uma tabela de preços — o modelo de cobrança depende da
+          homologação em andamento com o parceiro de pagamento. Fale com a gente para saber o
+          status atual.
+        </p>
+        <a class="btn btn--ghost" href="mailto:contato@titanshub.example">Falar com a gente</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section">
+    <div class="shell shell--narrow">
+      <h2>Perguntas frequentes</h2>
+      <div class="faq">
+        {
+          faqs.map((item) => (
+            <details class="faq__item">
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="cadastro" class="section section--cta">
+    <div class="shell cta">
+      <h2>Pronto para testar?</h2>
+      <p>Crie uma conta e teste o checkout em ambiente sandbox antes de ativar em produção.</p>
+      <a class="btn btn--primary btn--lg" href="#">Criar conta</a>
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .hero {
+    padding-block: 88px 64px;
+    border-bottom: 1px solid var(--border);
+    background:
+      radial-gradient(ellipse 800px 400px at 20% -10%, var(--brand-soft), transparent),
+      var(--bg);
+  }
+  .hero__inner {
+    max-width: 760px;
+  }
+  .eyebrow {
+    color: var(--brand);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin: 0 0 16px;
+  }
+  h1 {
+    font-size: clamp(32px, 5vw, 52px);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    margin: 0 0 20px;
+  }
+  .hero__lede {
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 620px;
+    margin: 0 0 32px;
+  }
+  .hero__actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .hero__note {
+    margin-top: 20px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .section {
+    padding-block: 72px;
+  }
+  .section--alt {
+    background: var(--bg-elevated);
+    border-block: 1px solid var(--border);
+  }
+  .shell--narrow {
+    max-width: 720px;
+  }
+  h2 {
+    font-size: clamp(24px, 3vw, 32px);
+    letter-spacing: -0.01em;
+    margin: 0 0 12px;
+  }
+  .section__lede {
+    color: var(--text-secondary);
+    font-size: 16px;
+    margin: 0 0 40px;
+    max-width: 560px;
+  }
+
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+  .steps__item {
+    padding: 24px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+  .steps__index {
+    display: block;
+    color: var(--brand);
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .steps__item h3 {
+    font-size: 16px;
+    margin: 0 0 8px;
+  }
+  .steps__item p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .cards--2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .card {
+    padding: 24px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+  .section--alt .card {
+    background: var(--bg-elevated-2);
+  }
+  .card--security {
+    background: var(--bg-elevated);
+  }
+  .card h3 {
+    font-size: 16px;
+    margin: 0 0 8px;
+  }
+  .card p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .pricing-note {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .pricing-note p {
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin: 0;
+    font-size: 15px;
+  }
+
+  .faq {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .faq__item {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+  }
+  .faq__item summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 15px;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq__item summary::after {
+    content: '+';
+    color: var(--brand);
+    font-size: 20px;
+    line-height: 1;
+    margin-left: 16px;
+  }
+  .faq__item[open] summary::after {
+    content: '−';
+  }
+  .faq__item p {
+    margin: 14px 0 0;
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .section--cta {
+    padding-block: 96px;
+  }
+  .cta {
+    text-align: center;
+    max-width: 560px;
+  }
+  .cta p {
+    color: var(--text-secondary);
+    font-size: 16px;
+    margin: 12px 0 32px;
+  }
+  .cta .btn {
+    margin-inline: auto;
+  }
+
+  @media (max-width: 860px) {
+    .steps {
+      grid-template-columns: 1fr 1fr;
+    }
+    .cards,
+    .cards--2 {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 560px) {
+    .steps {
+      grid-template-columns: 1fr;
+    }
+    .hero {
+      padding-block: 56px 40px;
+    }
+  }
+</style>

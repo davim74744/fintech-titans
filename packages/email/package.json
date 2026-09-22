@@ -1,0 +1,23 @@
+{
+  "name": "@fintech-titans/email",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "clean": "rimraf dist"
+  },
+  "dependencies": {
+    "resend": "^4",
+    "@react-email/components": "^1",
+    "@react-email/render": "^2"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/react": "19.3.0",
+    "rimraf": "6.1.3"
+  }
+}

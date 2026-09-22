@@ -1,0 +1,19 @@
+# Achado real (verificação estrutural pós-login): nenhum .dockerignore
+# existia — todo `docker build`/`docker compose build` enviava o repo
+# inteiro (node_modules, .git etc.) como contexto pro daemon, o que travou
+# a máquina de dev tentando validar uma correção de compose.yml (contexto
+# de ~700MB+, minutos sem terminar de transferir). No GitHub Actions o
+# checkout já vem sem node_modules (gitignored), mas isto ainda importa lá
+# — exclui .git e outros diretórios que não servem pra nada dentro da imagem.
+node_modules
+**/node_modules
+**/dist
+**/.turbo
+.git
+.github
+docs
+infra
+*.md
+.env
+.env.*
+!.env.example

@@ -1,0 +1,52 @@
+# Builda as 3 imagens (api/worker/checkout) e publica no ECR — tira o build
+# pesado da máquina de dev, roda só em push pra main (nunca em PR de fork,
+# que não tem acesso aos secrets da AWS; seção 14.1 do plano: "não enviar
+# secrets de produção para PR de fork").
+#
+# Tag por commit SHA, nunca `latest` — os 3 repositórios ECR foram criados
+# com "Immutable" (não deixa sobrescrever uma tag existente), então
+# `latest` mudando a cada push quebraria isso. Deploy referencia a tag do
+# commit específico que foi testado, não uma tag flutuante.
+name: Build and Push Images
+
+on:
+  push:
+    branches: [main]
+
+env:
+  AWS_REGION: sa-east-1
+  ECR_REGISTRY: 346327718536.dkr.ecr.sa-east-1.amazonaws.com
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - service: api
+            repo: titans/backend
+          - service: worker
+            repo: titans/worker
+          - service: checkout
+            repo: titans/checkout
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - uses: aws-actions/amazon-ecr-login@v2
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/${{ matrix.service }}/Dockerfile
+          push: true
+          tags: ${{ env.ECR_REGISTRY }}/${{ matrix.repo }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}

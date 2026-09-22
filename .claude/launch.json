@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "panel-dev",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@fintech-titans/panel", "dev"],
+      "port": 5173
+    },
+    {
+      "name": "site-dev",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@fintech-titans/site", "dev"],
+      "port": 4322
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+# Configuração de origem local/dev (seção 4/7 do plano). O comportamento real
+# de TLS/SNI/custom-origin do Cloudflare for SaaS é validado em T17, contra staging.
+
+:80 {
+	# Hostname único do painel: SPA estática + /api proxiado para o Nest, mesma origem.
+	handle /api/* {
+		reverse_proxy api:3000
+	}
+
+	handle {
+		# Achado real (auditoria de segurança do login, item 5/8): o Helmet do
+		# Nest (apps/api/src/main.ts) só cobre respostas JSON da API — quem
+		# serve o HTML de verdade do painel é este bloco, e não tinha
+		# nenhum cabeçalho de segurança. CSP construída a partir dos recursos
+		# externos reais que o painel carrega (não uma lista genérica):
+		# fonts.googleapis.com/fonts.gstatic.com (Google Fonts, index.html),
+		# challenges.cloudflare.com (script + iframe do Turnstile,
+		# use-turnstile-widget.ts), `data:` em img-src (QR code do TOTP,
+		# `QRCode.toDataURL` em SettingsPage.tsx — não é upload nem URL
+		# externa). Estilo inline do React (`style={{...}}`) usa a API CSSOM
+		# propriedade a propriedade, não o atributo HTML `style`, então não
+		# precisa de `'unsafe-inline'` em style-src. Não testado ao vivo
+		# nesta rodada (Caddy não roda no loop de dev atual, só Vite direto
+		# na porta 5173) — plano (seção 12) exige teste real com QR/fontes/
+		# widget antes do go-live (T17/T25); registrar isso como pendência,
+		# não como validado.
+		header {
+			Content-Security-Policy "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+			X-Content-Type-Options "nosniff"
+			Referrer-Policy "no-referrer"
+			Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		}
+		root * /srv/panel
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+checkout.localhost:80 {
+	reverse_proxy checkout:4321
+}
+
+site.localhost:80 {
+	root * /srv/site
+	file_server
+}

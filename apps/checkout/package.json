@@ -1,0 +1,27 @@
+{
+  "name": "@fintech-titans/checkout",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "start": "node ./dist/server/entry.mjs",
+    "typecheck": "astro check",
+    "clean": "rimraf dist .astro"
+  },
+  "dependencies": {
+    "@fintech-titans/contracts": "workspace:*",
+    "@fintech-titans/ui": "workspace:*",
+    "astro": "7.3.3",
+    "@astrojs/node": "^11",
+    "@astrojs/react": "^6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.10",
+    "typescript": "5.9.3",
+    "rimraf": "6.1.3"
+  }
+}

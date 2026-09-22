@@ -1,0 +1,17 @@
+CREATE ROLE "app_runtime";--> statement-breakpoint
+ALTER TABLE "memberships" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "organizations" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "platform_role_assignments" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "store_grants" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "stores" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+CREATE POLICY "memberships_self_tenant_or_staff" ON "memberships" AS PERMISSIVE FOR ALL TO "app_runtime" USING (current_setting('app.platform_staff', true) = 'true' or "memberships"."user_id" = current_setting('app.user_id', true) or "memberships"."organization_id"::text = current_setting('app.tenant_id', true)) WITH CHECK (current_setting('app.platform_staff', true) = 'true' or "memberships"."user_id" = current_setting('app.user_id', true) or "memberships"."organization_id"::text = current_setting('app.tenant_id', true));--> statement-breakpoint
+CREATE POLICY "organizations_member_or_staff" ON "organizations" AS PERMISSIVE FOR SELECT TO "app_runtime" USING (current_setting('app.platform_staff', true) = 'true' or exists (
+        select 1 from memberships m
+        where m.organization_id = "organizations"."id" and m.user_id = current_setting('app.user_id', true)
+      ));--> statement-breakpoint
+CREATE POLICY "organizations_insert_self_service" ON "organizations" AS PERMISSIVE FOR INSERT TO "app_runtime" WITH CHECK (true);--> statement-breakpoint
+CREATE POLICY "platform_role_assignments_self_or_staff" ON "platform_role_assignments" AS PERMISSIVE FOR SELECT TO "app_runtime" USING (current_setting('app.platform_staff', true) = 'true' or "platform_role_assignments"."user_id" = current_setting('app.user_id', true));--> statement-breakpoint
+CREATE POLICY "platform_role_assignments_write_staff_only" ON "platform_role_assignments" AS PERMISSIVE FOR INSERT TO "app_runtime" WITH CHECK (current_setting('app.platform_staff', true) = 'true');--> statement-breakpoint
+CREATE POLICY "platform_role_assignments_update_staff_only" ON "platform_role_assignments" AS PERMISSIVE FOR UPDATE TO "app_runtime" USING (current_setting('app.platform_staff', true) = 'true') WITH CHECK (current_setting('app.platform_staff', true) = 'true');--> statement-breakpoint
+CREATE POLICY "store_grants_self_tenant_or_staff" ON "store_grants" AS PERMISSIVE FOR ALL TO "app_runtime" USING (current_setting('app.platform_staff', true) = 'true' or "store_grants"."user_id" = current_setting('app.user_id', true) or "store_grants"."organization_id"::text = current_setting('app.tenant_id', true)) WITH CHECK (current_setting('app.platform_staff', true) = 'true' or "store_grants"."user_id" = current_setting('app.user_id', true) or "store_grants"."organization_id"::text = current_setting('app.tenant_id', true));--> statement-breakpoint
+CREATE POLICY "stores_tenant_or_staff" ON "stores" AS PERMISSIVE FOR ALL TO "app_runtime" USING (current_setting('app.platform_staff', true) = 'true' or "stores"."organization_id"::text = current_setting('app.tenant_id', true)) WITH CHECK (current_setting('app.platform_staff', true) = 'true' or "stores"."organization_id"::text = current_setting('app.tenant_id', true));
