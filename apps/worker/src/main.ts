@@ -4,8 +4,11 @@ import {
   type schema,
   withRequestContext,
 } from '@fintech-titans/db';
+import { sendTransactionalEmail } from '@fintech-titans/email';
 import { Queue } from 'bullmq';
 import pino from 'pino';
+import { createEmailOutboxWorker } from './events/email-outbox-processor.js';
+import { relayPendingEmailOutbox } from './events/email-outbox-relay.js';
 import { createOutboxWorker } from './events/outbox-processor.js';
 import { relayPendingOutboxEvents } from './events/outbox-relay.js';
 import { publishRealtimeEvent } from './events/publish-realtime.js';
@@ -37,6 +40,7 @@ async function bootstrap() {
   // bloqueantes internos, não misturar com Pub/Sub.
   const publisherConnection = createRedisConnection(redisUrl);
   const queue = new Queue('outbox', { connection });
+  const emailQueue = new Queue('email-outbox', { connection });
 
   /**
    * Entrega real de outros consumidores (e-mail T19, webhooks de parceiro
@@ -78,9 +82,22 @@ async function bootstrap() {
     logger.error({ jobId: job?.id, error: error.message }, 'outbox job handler threw unexpectedly');
   });
 
+  const emailWorker = createEmailOutboxWorker({
+    db,
+    connection,
+    deliver: sendTransactionalEmail,
+  });
+
+  emailWorker.on('failed', (job, error) => {
+    logger.error({ jobId: job?.id, error: error.message }, 'email outbox job threw unexpectedly');
+  });
+
   const pollTimer = setInterval(() => {
     relayPendingOutboxEvents(db, queue).catch((error) => {
       logger.error({ error }, 'outbox relay poll failed');
+    });
+    relayPendingEmailOutbox(db, emailQueue).catch((error) => {
+      logger.error({ error }, 'email outbox relay poll failed');
     });
   }, POLL_INTERVAL_MS);
 
@@ -93,7 +110,9 @@ async function bootstrap() {
     logger.info('worker shutting down — draining in-flight jobs');
     clearInterval(pollTimer);
     await worker.close();
+    await emailWorker.close();
     await queue.close();
+    await emailQueue.close();
     connection.disconnect();
     publisherConnection.disconnect();
     process.exit(0);

@@ -1,0 +1,165 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const atualizadoEm = '27 de setembro de 2026';
+---
+
+<SiteLayout
+  title="Termos de Uso"
+  description="Regras de uso da plataforma TitansHub, para lojistas e compradores."
+>
+  <div class="legal shell">
+    <p class="legal__updated">Última atualização: {atualizadoEm}</p>
+    <h1>Termos de Uso</h1>
+
+    <p>
+      Estes Termos regem o uso da plataforma <strong>TitansHub</strong>
+      ("nós", "plataforma"), incluindo este site e o painel em
+      <code>app.titanshub.com.br</code>. Ao criar uma conta ou usar nossos
+      serviços, você concorda com estes Termos e com nossa
+      <a href="/privacidade">Política de Privacidade</a>.
+    </p>
+    <p>
+      A TitansHub está atualmente em fase de testes (sandbox) — algumas
+      funcionalidades descritas aqui, como o processamento de transações PIX
+      de lojistas, ainda estão em construção. Esta versão dos Termos já se
+      aplica ao uso da plataforma nesta fase.
+    </p>
+
+    <h2>1. O que é a TitansHub</h2>
+    <p>
+      A TitansHub é uma plataforma de checkout PIX: permite que lojistas
+      recebam pagamentos via PIX de seus próprios clientes, com painel de
+      acompanhamento, conciliação e API de integração.
+    </p>
+
+    <h2>2. Elegibilidade e cadastro</h2>
+    <ul>
+      <li>Você precisa ter 18 anos ou mais e capacidade civil plena para criar uma conta.</li>
+      <li>As informações fornecidas no cadastro devem ser verdadeiras, completas e mantidas atualizadas.</li>
+      <li>
+        Você é responsável por manter sua senha em sigilo e por todas as
+        ações realizadas a partir da sua conta. Avise-nos imediatamente
+        (<a href="mailto:suporte@titanshub.com.br">suporte@titanshub.com.br</a>)
+        se suspeitar de acesso não autorizado.
+      </li>
+      <li>
+        Oferecemos verificação em duas etapas e chaves de acesso (passkey)
+        como camadas adicionais de segurança — recomendamos fortemente que
+        você as ative.
+      </li>
+    </ul>
+
+    <h2>3. Uso aceitável</h2>
+    <p>É proibido usar a plataforma para:</p>
+    <ul>
+      <li>Atividades ilegais, fraudulentas ou que violem direitos de terceiros;</li>
+      <li>Lavagem de dinheiro, financiamento ao terrorismo ou qualquer atividade sujeita a controle de órgãos reguladores/fiscalizadores (Bacen, COAF e equivalentes);</li>
+      <li>Venda de produtos ou serviços ilegais, ou vedados pela regulação aplicável a instituições de pagamento;</li>
+      <li>Tentativas de burlar, sobrecarregar ou comprometer a segurança da plataforma.</li>
+    </ul>
+    <p>
+      Podemos suspender ou encerrar contas que violem esta seção, sem aviso
+      prévio quando a gravidade exigir, e reportar às autoridades competentes
+      quando exigido por lei.
+    </p>
+
+    <h2>4. Taxas</h2>
+    <p>
+      As taxas aplicáveis a transações processadas pela plataforma são
+      informadas na página de preços do site e/ou no painel antes da
+      contratação, e podem ser atualizadas mediante aviso prévio.
+    </p>
+
+    <h2>5. Disponibilidade do serviço</h2>
+    <p>
+      Trabalhamos para manter a plataforma disponível e funcionando
+      corretamente, mas, especialmente durante a fase de testes, não
+      garantimos disponibilidade ininterrupta. Manutenções programadas ou
+      emergenciais podem causar indisponibilidade temporária.
+    </p>
+
+    <h2>6. Limitação de responsabilidade</h2>
+    <p>
+      Na máxima extensão permitida pela lei brasileira, a TitansHub não se
+      responsabiliza por danos indiretos, lucros cessantes ou perdas
+      decorrentes de uso indevido da plataforma, indisponibilidade
+      temporária, ou de informações incorretas fornecidas por você no
+      cadastro. Nada nesta seção limita responsabilidades que não podem ser
+      limitadas por lei (como em casos de dolo ou culpa grave).
+    </p>
+
+    <h2>7. Propriedade intelectual</h2>
+    <p>
+      Marca, logotipo, layout e código da plataforma pertencem à TitansHub ou
+      a seus licenciantes. Nenhuma disposição destes Termos transfere
+      qualquer direito de propriedade intelectual a você, além do direito
+      limitado de uso da plataforma conforme aqui descrito.
+    </p>
+
+    <h2>8. Suspensão e encerramento</h2>
+    <p>
+      Você pode encerrar sua conta a qualquer momento entrando em contato
+      conosco. Podemos suspender ou encerrar contas em caso de violação
+      destes Termos, suspeita de fraude, ou exigência legal/regulatória,
+      preservando os dados necessários para cumprimento de obrigações legais
+      pelo prazo aplicável.
+    </p>
+
+    <h2>9. Alterações destes Termos</h2>
+    <p>
+      Podemos atualizar estes Termos para refletir mudanças na plataforma ou
+      na legislação aplicável. A data no topo desta página indica a versão
+      vigente; mudanças relevantes serão comunicadas por e-mail ou aviso na
+      plataforma antes de entrarem em vigor.
+    </p>
+
+    <h2>10. Lei aplicável e foro</h2>
+    <p>
+      Estes Termos são regidos pelas leis da República Federativa do Brasil.
+      Fica eleito o foro do domicílio do usuário para dirimir eventuais
+      controvérsias, salvo disposição legal em contrário.
+    </p>
+
+    <h2>11. Contato</h2>
+    <p>
+      Dúvidas sobre estes Termos: <a href="mailto:suporte@titanshub.com.br">suporte@titanshub.com.br</a>.
+      Sobre dados pessoais, veja nossa <a href="/privacidade">Política de Privacidade</a>.
+    </p>
+  </div>
+</SiteLayout>
+
+<style>
+  .legal {
+    max-width: 760px;
+    padding-block: 56px 96px;
+  }
+  .legal__updated {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0 0 8px;
+  }
+  .legal h1 {
+    margin: 0 0 32px;
+    font-size: clamp(28px, 4vw, 40px);
+  }
+  .legal h2 {
+    margin: 40px 0 12px;
+    font-size: 20px;
+  }
+  .legal p,
+  .legal li {
+    color: var(--paper);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  .legal ul {
+    padding-left: 20px;
+    display: grid;
+    gap: 8px;
+  }
+  .legal a {
+    color: var(--signal);
+    text-decoration: underline;
+  }
+</style>

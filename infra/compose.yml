@@ -12,19 +12,48 @@ volumes:
   postgres-data:
   static-panel:
   static-site:
+  caddy-data:
 
 services:
+  # Achado real (sandbox EC2): nada populava os volumes `static-panel`/
+  # `static-site` — o Caddy serviria 404 pro painel/site mesmo com o resto
+  # no ar. Job único, mesmo padrão do `migrate`.
+  build-static:
+    build:
+      context: ..
+      dockerfile: infra/static-build.Dockerfile
+    volumes:
+      - static-panel:/out/panel
+      - static-site:/out/site
+
   caddy:
     image: caddy:2.10-alpine
     networks: [edge, app]
+    # 80/443 direto no host (não 8080/8443): o desafio HTTP-01/TLS-ALPN do
+    # Let's Encrypt precisa bater nas portas padrão de fora, não numa porta
+    # alternativa — TLS automático do Caddy não funciona atrás de um mapeamento
+    # não-padrão pra um domínio público de verdade (sandbox EC2 ou produção).
     ports:
-      - "8443:443"
-      - "8080:80"
+      - "443:443"
+      - "80:80"
+    environment:
+      # Sandbox usa `http://` + DNS público da instância EC2 (grátis, mas
+      # Let's Encrypt recusa emitir TLS pra hostname de nuvem — ver
+      # Caddyfile); produção troca pra `https://dominio.real` via esta
+      # mesma variável, sem editar o Caddyfile.
+      PANEL_ORIGIN: ${PANEL_ORIGIN:-localhost}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - static-panel:/srv/panel:ro
       - static-site:/srv/site:ro
-    depends_on: [api, checkout]
+      - caddy-data:/data
+    depends_on:
+      api:
+        condition: service_started
+      checkout:
+        condition: service_started
+      build-static:
+        condition: service_completed_successfully
 
   checkout:
     build:
@@ -55,8 +84,12 @@ services:
     networks: [data]
     working_dir: /repo
     environment:
-      DATABASE_OWNER_URL: postgres://app:app@postgres:5432/app
-      APP_RUNTIME_PASSWORD: app_runtime_dev_password
+      # Achado real (migração pro RDS): valores fixos só funcionavam pro
+      # Postgres do próprio compose — sem jeito de apontar pra um banco
+      # gerenciado (RDS/Aurora) sem editar o arquivo. Default local
+      # preservado (`?:-`) pra dev continuar funcionando sem `.env`.
+      DATABASE_OWNER_URL: ${DATABASE_OWNER_URL:-postgres://app:app@postgres:5432/app}
+      APP_RUNTIME_PASSWORD: ${APP_RUNTIME_PASSWORD:-app_runtime_dev_password}
     command: ["pnpm", "--filter", "@fintech-titans/db", "db:migrate-and-bootstrap"]
     depends_on:
       postgres:
@@ -70,8 +103,19 @@ services:
     environment:
       NODE_ENV: development
       PORT: "3000"
-      DATABASE_URL: postgres://app_runtime:app_runtime_dev_password@postgres:5432/app
+      DATABASE_URL: ${DATABASE_URL:-postgres://app_runtime:app_runtime_dev_password@postgres:5432/app}
       REDIS_URL: redis://redis:6379
+      # Achado real (sandbox EC2, primeiro deploy de verdade): faltava —
+      # a API recusa subir sem isso (main.ts). Sessão/CORS/trustedOrigins do
+      # Better Auth também dependem de APP_ORIGIN bater com o host real por
+      # onde a pessoa acessa (senão CORS e cookie de sessão quebram).
+      AUTH_SECRET: ${AUTH_SECRET:?defina AUTH_SECRET no .env do host}
+      APP_ORIGIN: ${PANEL_ORIGIN:-http://localhost}
+      # MAIL-06 (docs/plan.md): ARN do tópico SNS que o webhook aceita — vem
+      # do output `TopicArn` do stack `TitansSesEventsStack` (infra/cdk),
+      # só depois do `cdk deploy`. Sem valor definido, o controller não
+      # rejeita por TopicArn (ainda funciona, só sem essa camada extra).
+      SES_EVENTS_TOPIC_ARN: ${SES_EVENTS_TOPIC_ARN:-}
     depends_on:
       postgres:
         condition: service_healthy
@@ -87,8 +131,21 @@ services:
     networks: [app, data]
     environment:
       NODE_ENV: development
-      DATABASE_URL: postgres://app_runtime:app_runtime_dev_password@postgres:5432/app
+      DATABASE_URL: ${DATABASE_URL:-postgres://app_runtime:app_runtime_dev_password@postgres:5432/app}
       REDIS_URL: redis://redis:6379
+      # E-mail transacional (SES) — mesmo padrão de default do DATABASE_URL
+      # acima: valor de verdade só entra via .env do host (sandbox), padrão
+      # aqui é só pra dev sem .env não quebrar.
+      SES_REGION: ${SES_REGION:-sa-east-1}
+      SES_FROM_EMAIL: ${SES_FROM_EMAIL:-TitansHub <noreply@titanshub.com.br>}
+      # MAIL-06 (docs/plan.md): liga cada envio aos eventos reais de
+      # entrega/bounce/complaint (SES -> SNS -> POST /api/webhooks/ses-events).
+      # Vazio por padrão de propósito (ver comentário em
+      # packages/email/src/index.ts): um nome que ainda não existe no SES
+      # quebraria TODO envio, não só o rastreamento de eventos. Definir só
+      # depois do `cdk deploy` de infra/cdk/lib/ses-events-stack.ts (mesmo
+      # nome usado lá: "titans-transactional").
+      SES_CONFIGURATION_SET: ${SES_CONFIGURATION_SET:-}
     depends_on:
       postgres:
         condition: service_healthy

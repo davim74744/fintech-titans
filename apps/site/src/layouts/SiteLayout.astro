@@ -14,12 +14,12 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} · TitansHub</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0a0a10" />
+    <meta name="theme-color" content="#0a0e1f" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -31,35 +31,27 @@ const { title, description } = Astro.props;
     <header class="site-header">
       <div class="shell site-header__inner">
         <a class="brand" href="/" aria-label="TitansHub, página inicial">
-          <span class="brand__mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
-              <path
-                d="M12 2 3 7v6c0 5 3.8 8.4 9 9 5.2-.6 9-4 9-9V7l-9-5Z"
-                fill="currentColor"
-                opacity="0.18"
-              ></path>
-              <path
-                d="m12 2-9 5v6c0 5 3.8 8.4 9 9 5.2-.6 9-4 9-9V7l-9-5Z"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linejoin="round"
-              ></path>
-              <path d="m8.5 12 2.5 2.5L16 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
-            </svg>
-          </span>
-          <span class="brand__name">TitansHub</span>
+          <img class="brand__logo" src="/titans-logo.png" alt="TitansHub" />
         </a>
 
         <nav class="site-nav" aria-label="Navegação principal">
-          <a href="#como-funciona">Como funciona</a>
-          <a href="#seguranca">Segurança</a>
-          <a href="#precos">Preços</a>
-          <a href="#faq">FAQ</a>
+          <a href="/docs">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"></path><path d="M14 2v6h6"></path><path d="M9 13h6M9 17h6"></path></svg>
+            Documentação
+          </a>
+          <a href="#recursos">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m8.5 12.5 2.5 2.5 4.5-5"></path></svg>
+            Benefícios
+          </a>
+          <a href="#precos">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="5" x2="5" y2="19"></line><circle cx="6.5" cy="6.5" r="2.5"></circle><circle cx="17.5" cy="17.5" r="2.5"></circle></svg>
+            Taxas
+          </a>
         </nav>
 
         <div class="site-header__actions">
-          <a class="btn btn--ghost" href="#">Entrar</a>
-          <a class="btn btn--primary" href="#cadastro">Criar conta</a>
+          <a class="btn btn--ghost" href="https://app.titanshub.com.br/login">Fazer login</a>
+          <a class="btn btn--primary" href="https://app.titanshub.com.br/register">Criar conta</a>
         </div>
       </div>
     </header>
@@ -96,6 +88,10 @@ const { title, description } = Astro.props;
       </div>
       <div class="shell site-footer__legal">
         <p>© {new Date().getFullYear()} TitansHub.</p>
+        <nav aria-label="Links legais">
+          <a href="/privacidade">Política de Privacidade</a>
+          <a href="/termos">Termos de Uso</a>
+        </nav>
       </div>
     </footer>
   </body>
@@ -103,28 +99,28 @@ const { title, description } = Astro.props;
 
 <style is:global>
   :root {
-    --bg: #0a0a10;
-    --bg-elevated: #121219;
-    --bg-elevated-2: #181820;
-    --border: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.14);
-    --text: #f4f4f6;
-    --text-secondary: #a3a3b3;
-    --text-muted: #6f6f82;
+    /* A pagina inteira vive na cor da marca — nao "preto neutro + um
+     * botao azul", o navy e o proprio fundo. */
+    --ink: #0a0e1f;
+    --ink-raised: #101833;
+    --ink-line: #1d4ed8;
+    --ink-line-soft: rgba(29, 78, 216, 0.28);
 
-    --brand: #8b5cf6;
-    --brand-strong: #7c3aed;
-    --brand-soft: rgba(139, 92, 246, 0.14);
-    --brand-border: rgba(139, 92, 246, 0.35);
+    --paper: #eef0f7;
+    --muted: #7c85a3;
+    --faint: #4a5273;
 
-    --accent-blue: #3b82f6;
+    --signal: #22d3ee;
+    --signal-soft: rgba(34, 211, 238, 0.14);
+
     --success: #22c55e;
-    --warning: #eab308;
     --danger: #ef4444;
 
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 20px;
+    --navbar-background: #080b17;
+
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 10px;
 
     --shell-width: 1160px;
 
@@ -141,14 +137,23 @@ const { title, description } = Astro.props;
 
   body {
     margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    /* Inter — mesma fonte usada no painel agora (apps/panel), carregada via
-     * Google Fonts no <head> acima. */
-    font-family:
-      'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-feature-settings: 'tnum' 1;
     -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .mono {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -162,10 +167,6 @@ const { title, description } = Astro.props;
     }
   }
 
-  /* Achado real: navegadores NÃO herdam `font-family` do body em
-   * input/button/textarea/select por padrão (usam a fonte padrão do SO/UI
-   * do navegador) — mesmo ajuste feito em packages/ui/src/styles.css
-   * (apps/panel), aqui pro apps/site não usar essa mesma dependência. */
   input,
   button,
   textarea,
@@ -188,8 +189,8 @@ const { title, description } = Astro.props;
     position: absolute;
     left: 12px;
     top: -100px;
-    background: var(--brand);
-    color: #fff;
+    background: var(--signal);
+    color: #04141a;
     padding: 10px 16px;
     border-radius: var(--radius-sm);
     z-index: 100;
@@ -205,7 +206,7 @@ const { title, description } = Astro.props;
   }
 
   :focus-visible {
-    outline: 2px solid var(--brand);
+    outline: 2px solid var(--signal);
     outline-offset: 2px;
   }
 
@@ -214,12 +215,12 @@ const { title, description } = Astro.props;
     position: sticky;
     top: 0;
     z-index: 40;
-    background: rgba(10, 10, 16, 0.8);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--border);
+    background: var(--navbar-background);
+    border-bottom: 1px solid var(--ink-line-soft);
   }
   .site-header__inner {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 24px;
     height: 64px;
@@ -227,32 +228,44 @@ const { title, description } = Astro.props;
   .brand {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-weight: 700;
-    font-size: 17px;
-    letter-spacing: -0.01em;
-    margin-right: auto;
+    justify-self: start;
   }
-  .brand__mark {
-    color: var(--brand);
-    display: inline-flex;
+  .brand__logo {
+    height: 42px;
+    width: auto;
+    display: block;
   }
   .site-nav {
     display: flex;
     align-items: center;
-    gap: 24px;
+    justify-self: center;
+    gap: 8px;
     font-size: 14px;
-    color: var(--text-secondary);
+    color: var(--muted);
+  }
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+  .site-nav a svg {
+    flex-shrink: 0;
+    opacity: 0.8;
   }
   .site-nav a:hover {
-    color: var(--text);
+    color: var(--paper);
+    background: var(--ink-raised);
   }
   .site-header__actions {
     display: flex;
     align-items: center;
+    justify-self: end;
     gap: 10px;
   }
-
   @media (max-width: 860px) {
     .site-nav {
       display: none;
@@ -266,7 +279,7 @@ const { title, description } = Astro.props;
     justify-content: center;
     gap: 8px;
     height: 40px;
-    padding-inline: 16px;
+    padding-inline: 18px;
     border-radius: var(--radius-sm);
     font-size: 14px;
     font-weight: 600;
@@ -275,30 +288,31 @@ const { title, description } = Astro.props;
     min-height: 44px;
   }
   .btn--primary {
-    background: var(--brand);
+    background: var(--ink-line);
+    border-color: #2547d6;
     color: #fff;
   }
   .btn--primary:hover {
-    background: var(--brand-strong);
+    background: #2547d6;
   }
   .btn--ghost {
     background: transparent;
-    color: var(--text);
-    border-color: var(--border-strong);
+    color: var(--paper);
+    border-color: rgba(238, 240, 247, 0.18);
   }
   .btn--ghost:hover {
-    background: var(--bg-elevated);
+    background: var(--ink-raised);
   }
   .btn--lg {
     height: 48px;
-    padding-inline: 22px;
+    padding-inline: 24px;
     font-size: 15px;
   }
 
   /* Footer */
   .site-footer {
-    border-top: 1px solid var(--border);
-    margin-top: 96px;
+    border-top: 1px solid var(--ink-line-soft);
+    margin-top: 0;
     padding-top: 56px;
   }
   .site-footer__inner {
@@ -308,8 +322,13 @@ const { title, description } = Astro.props;
     flex-wrap: wrap;
     padding-bottom: 40px;
   }
+  .site-footer__brand .brand__name {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 600;
+    font-size: 18px;
+  }
   .site-footer__brand p {
-    color: var(--text-muted);
+    color: var(--muted);
     font-size: 14px;
     max-width: 260px;
     margin-top: 8px;
@@ -320,24 +339,36 @@ const { title, description } = Astro.props;
     flex-wrap: wrap;
   }
   .site-footer__links h3 {
+    font-family: inherit;
     font-size: 13px;
-    color: var(--text-muted);
+    color: var(--faint);
     margin: 0 0 12px;
     font-weight: 600;
   }
   .site-footer__links a {
     display: block;
-    color: var(--text-secondary);
+    color: var(--muted);
     font-size: 14px;
     padding: 6px 0;
   }
   .site-footer__links a:hover {
-    color: var(--text);
+    color: var(--paper);
   }
   .site-footer__legal {
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--ink-line-soft);
     padding-block: 20px;
-    color: var(--text-muted);
+    color: var(--faint);
     font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .site-footer__legal nav {
+    display: flex;
+    gap: 20px;
+  }
+  .site-footer__legal nav a:hover {
+    color: var(--paper);
   }
 </style>

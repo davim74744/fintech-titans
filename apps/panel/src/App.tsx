@@ -11,10 +11,13 @@ import { notificationProvider } from './lib/notification-provider.js';
 import { liveProvider } from './lib/realtime.js';
 import { AdminPage } from './routes/AdminPage.js';
 import { DashboardPage } from './routes/DashboardPage.js';
-import { LoginPage } from './routes/LoginPage.js';
+import { ForgotPasswordPage } from './routes/ForgotPasswordPage.js';
+import { LoginPage, RegisterPage } from './routes/LoginPage.js';
 import { PlaceholderPage } from './routes/PlaceholderPage.js';
 import { ProtectedLayout } from './routes/ProtectedLayout.js';
+import { ResetPasswordPage } from './routes/ResetPasswordPage.js';
 import { SettingsPage } from './routes/SettingsPage.js';
+import { VerifyEmailPage } from './routes/VerifyEmailPage.js';
 
 /**
  * Shell único do painel (seção 5.3A do plano): um app, um hostname, um
@@ -53,6 +56,10 @@ export function App() {
           />
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/verificar-email" element={<VerifyEmailPage />} />
+            <Route path="/esqueci-senha" element={<ForgotPasswordPage />} />
+            <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
             <Route element={<ProtectedLayout />}>
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route

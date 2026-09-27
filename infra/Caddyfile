@@ -1,8 +1,17 @@
 # Configuração de origem local/dev (seção 4/7 do plano). O comportamento real
 # de TLS/SNI/custom-origin do Cloudflare for SaaS é validado em T17, contra staging.
 
-:80 {
+{$PANEL_ORIGIN:localhost} {
 	# Hostname único do painel: SPA estática + /api proxiado para o Nest, mesma origem.
+	# Achado real (sandbox EC2, primeira vez rodando fora de dev): Caddy só
+	# provisiona TLS automático (Let's Encrypt) quando o endereço do site é
+	# um hostname de verdade, não `:80` — MAS o Let's Encrypt recusa emitir
+	# certificado pra hostnames auto-gerados de provedor de nuvem
+	# (`*.compute.amazonaws.com`, `*.azurewebsites.net` etc. — "forbidden
+	# by policy", confirmado no log real do Caddy, não suposição). `
+	# $PANEL_ORIGIN` carrega o ESQUEMA junto (`http://...` no sandbox, sem
+	# domínio próprio ainda; `https://dominio.real` em produção) — Caddy só
+	# tenta TLS automático quando o endereço não força `http://`.
 	handle /api/* {
 		reverse_proxy api:3000
 	}
@@ -17,30 +26,58 @@
 		# challenges.cloudflare.com (script + iframe do Turnstile,
 		# use-turnstile-widget.ts), `data:` em img-src (QR code do TOTP,
 		# `QRCode.toDataURL` em SettingsPage.tsx — não é upload nem URL
-		# externa). Estilo inline do React (`style={{...}}`) usa a API CSSOM
-		# propriedade a propriedade, não o atributo HTML `style`, então não
-		# precisa de `'unsafe-inline'` em style-src. Não testado ao vivo
-		# nesta rodada (Caddy não roda no loop de dev atual, só Vite direto
-		# na porta 5173) — plano (seção 12) exige teste real com QR/fontes/
-		# widget antes do go-live (T17/T25); registrar isso como pendência,
-		# não como validado.
+		# externa).
+		#
+		# Achado real (sandbox EC2, primeiro teste ao vivo contra Caddy de
+		# verdade — a ressalva anterior aqui, "não testado ao vivo", era
+		# real: a suposição de que estilo inline do React nunca precisaria
+		# de `'unsafe-inline'` estava ERRADA na prática). Console do
+		# navegador mostrou bloqueio real: "Applying inline style violates
+		# ... style-src". O React em si usa CSSOM propriedade a propriedade
+		# (não precisaria), mas alguma coisa no bundle final — provável
+		# candidato: `motion/react`, que o comentário em LoginPage.tsx já
+		# documentava escrever `boxShadow` via JS a cada frame — aplica de
+		# um jeito que o CSP recusa. `'unsafe-inline'` em style-src
+		# adicionado de volta; abordagem mais restrita (nonce por request)
+		# fica pra quando isso for revisitado com mais tempo — Caddy
+		# static file server não gera nonce dinâmico sozinho, precisaria de
+		# outra peça no meio.
 		header {
-			Content-Security-Policy "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+			Content-Security-Policy "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 			X-Content-Type-Options "nosniff"
 			Referrer-Policy "no-referrer"
 			Permissions-Policy "camera=(), microphone=(), geolocation=()"
 		}
+		# Achado real (usuário viu comportamento velho persistir depois de vários
+		# deploys nesta sessão): sem `Cache-Control` nenhum, o navegador pode
+		# guardar `index.html` em cache heurístico e nunca buscar a versão nova
+		# sozinho. `/assets/*` (saída do Vite, nome do arquivo já leva hash do
+		# conteúdo) pode cachear para sempre: o nome muda sozinho quando o
+		# conteúdo muda, não existe "versão velha com nome novo" pra confundir.
+		# `index.html` (e qualquer coisa fora de `/assets/`) nunca — `no-cache`
+		# revalida com ETag/Last-Modified a cada carregamento (barato, cai pra
+		# 304 quando nada mudou) em vez de confiar cegamente numa cópia local.
+		@hashedAssets path /assets/*
+		header @hashedAssets Cache-Control "public, max-age=31536000, immutable"
+		@notHashedAssets not path /assets/*
+		header @notHashedAssets Cache-Control "no-cache"
+
 		root * /srv/panel
 		try_files {path} /index.html
 		file_server
 	}
 }
 
-checkout.localhost:80 {
+checkout.titanshub.com.br {
 	reverse_proxy checkout:4321
 }
 
 site.localhost:80 {
+	root * /srv/site
+	file_server
+}
+
+titanshub.com.br, www.titanshub.com.br {
 	root * /srv/site
 	file_server
 }

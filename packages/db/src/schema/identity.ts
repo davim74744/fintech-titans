@@ -238,6 +238,48 @@ export const securityEvents = pgTable(
 ).enableRLS();
 
 /**
+ * Dispositivos/navegadores reconhecidos por usuário (MAIL-05, docs/plan.md).
+ * `deviceId` é o valor de um cookie próprio, opaco e ASSINADO (HMAC via
+ * `ctx.setSignedCookie`/`AUTH_SECRET`, mesmo mecanismo do cookie de sessão do
+ * Better Auth) — nunca reaproveita o cookie `trust_device` do plugin
+ * `two-factor` (propósito diferente: aquele só pula o desafio TOTP, não
+ * deveria também silenciar o alerta de segurança). Sem PII: não guarda IP
+ * nem user-agent aqui (isso já fica em `security_events`), só o suficiente
+ * pra responder "esse navegador já é conhecido?" na próxima sessão criada.
+ */
+export const recognizedDevices = pgTable(
+  'recognized_devices',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id),
+    deviceId: text('device_id').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique('recognized_devices_user_device_unique').on(t.userId, t.deviceId),
+    pgPolicy('recognized_devices_self_or_staff', {
+      for: 'select',
+      to: appRuntimeRole,
+      using: sql`${isPlatformStaff} or ${t.userId} = ${currentUserId}`,
+    }),
+    pgPolicy('recognized_devices_insert_self_or_staff', {
+      for: 'insert',
+      to: appRuntimeRole,
+      withCheck: sql`${isPlatformStaff} or ${t.userId} = ${currentUserId}`,
+    }),
+    pgPolicy('recognized_devices_update_self_or_staff', {
+      for: 'update',
+      to: appRuntimeRole,
+      using: sql`${isPlatformStaff} or ${t.userId} = ${currentUserId}`,
+      withCheck: sql`${isPlatformStaff} or ${t.userId} = ${currentUserId}`,
+    }),
+  ],
+).enableRLS();
+
+/**
  * Lockout por conta no login por senha (auditoria de segurança do login,
  * item 8/8; seção 12 do plano). Achado real: o rate limit do Better Auth
  * (3 tentativas/10s, `storage: 'memory'`) é só por IP — um ataque

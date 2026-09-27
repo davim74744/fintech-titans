@@ -34,7 +34,8 @@
     "@simplewebauthn/server": "13.3.3",
     "@node-rs/argon2": "2.2.1",
     "drizzle-orm": "0.45.2",
-    "ioredis": "^5"
+    "ioredis": "^5",
+    "sns-payload-validator": "^2.1"
   },
   "devDependencies": {
     "typescript": "5.9.3",

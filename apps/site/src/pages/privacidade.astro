@@ -1,0 +1,279 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const atualizadoEm = '27 de setembro de 2026';
+---
+
+<SiteLayout
+  title="Política de Privacidade"
+  description="Como a TitansHub coleta, usa e protege dados pessoais, em conformidade com a LGPD."
+>
+  <div class="legal shell">
+    <p class="legal__updated">Última atualização: {atualizadoEm}</p>
+    <h1>Política de Privacidade</h1>
+
+    <p>
+      Esta política explica como a <strong>TitansHub</strong> ("nós") coleta, usa,
+      compartilha e protege dados pessoais de quem usa nosso site e nossa
+      plataforma de checkout PIX, em conformidade com a Lei Geral de Proteção de
+      Dados Pessoais (Lei nº 13.709/2018, "LGPD"). Ao usar nossos serviços, você
+      concorda com as práticas descritas aqui.
+    </p>
+    <p>
+      A TitansHub está em fase de testes (sandbox) — algumas seções desta
+      política preveem funcionalidades ainda em construção (como processamento
+      de pagamentos PIX de lojistas); elas passam a valer conforme cada
+      funcionalidade entra em operação, sob as mesmas regras aqui descritas.
+    </p>
+
+    <h2>1. Quem somos (controlador)</h2>
+    <p>
+      A TitansHub é o controlador dos dados pessoais tratados através deste
+      site e da plataforma <code>app.titanshub.com.br</code>. Nossa razão
+      social e CNPJ estão em processo de registro; até a conclusão desse
+      processo, o canal de contato abaixo é o meio oficial para qualquer
+      solicitação relacionada a dados pessoais, e esta política será
+      atualizada com os dados societários completos assim que disponíveis.
+    </p>
+    <p>Contato: <a href="mailto:privacidade@titanshub.com.br">privacidade@titanshub.com.br</a></p>
+
+    <h2>2. Quais dados coletamos</h2>
+    <ul>
+      <li>
+        <strong>Dados de cadastro:</strong> nome, e-mail, número de celular e,
+        opcionalmente, código de indicação.
+      </li>
+      <li>
+        <strong>Dados de autenticação e segurança:</strong> senha (armazenada
+        apenas como hash irreversível, nunca em texto puro), chaves públicas de
+        passkey (WebAuthn), código de verificação em duas etapas (TOTP) e um
+        identificador opaco de navegador reconhecido — nenhum desses dados
+        permite identificar o dispositivo físico da pessoa, só reconhecer se é
+        o mesmo navegador de uma sessão anterior.
+      </li>
+      <li>
+        <strong>Dados de uso e segurança da conta:</strong> endereço IP
+        (mascarado antes de qualquer exibição), tipo de navegador/sistema,
+        localização aproximada por país (nunca dispositivo ou endereço físico)
+        e registro de eventos de login, para detectar acessos não reconhecidos
+        e auditoria de segurança.
+      </li>
+      <li>
+        <strong>Dados financeiros e de transação</strong> (quando a
+        funcionalidade de checkout estiver em operação): valores, identificadores
+        de transação PIX e dados necessários à conciliação e ao cumprimento de
+        obrigações regulatórias aplicáveis a instituições de pagamento — nunca
+        chave PIX, dados bancários ou de cartão além do estritamente necessário
+        para processar a transação através de nosso provedor de pagamentos.
+      </li>
+      <li>
+        <strong>Comunicações:</strong> conteúdo de mensagens enviadas aos
+        nossos canais de suporte, quando você entra em contato.
+      </li>
+    </ul>
+    <p>
+      Não coletamos dados pessoais sensíveis (origem racial/étnica, convicção
+      religiosa, opinião política, dado de saúde, biometria facial, etc.) para
+      nenhuma finalidade.
+    </p>
+
+    <h2>3. Como coletamos</h2>
+    <p>
+      A maioria dos dados é fornecida diretamente por você, ao criar uma conta,
+      usar a plataforma ou entrar em contato conosco. Alguns dados (endereço
+      IP, tipo de navegador, eventos de login) são coletados automaticamente
+      quando você acessa nossos serviços, para viabilizar segurança e
+      funcionamento básico da plataforma.
+    </p>
+
+    <h2>4. Para que usamos seus dados e com qual base legal</h2>
+    <table class="legal__table">
+      <thead>
+        <tr><th>Finalidade</th><th>Base legal (art. 7º da LGPD)</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Criar e gerenciar sua conta, autenticar login</td>
+          <td>Execução de contrato (inciso V)</td>
+        </tr>
+        <tr>
+          <td>Processar transações PIX e conciliação financeira</td>
+          <td>Execução de contrato (V) e cumprimento de obrigação legal/regulatória (II)</td>
+        </tr>
+        <tr>
+          <td>Detectar acessos não reconhecidos, prevenir fraude</td>
+          <td>Legítimo interesse (IX)</td>
+        </tr>
+        <tr>
+          <td>Enviar e-mails transacionais (verificação, redefinição de senha, alertas de segurança)</td>
+          <td>Execução de contrato (V) e legítimo interesse (IX)</td>
+        </tr>
+        <tr>
+          <td>Cumprir obrigações perante autoridades reguladoras/fiscais</td>
+          <td>Cumprimento de obrigação legal ou regulatória (II)</td>
+        </tr>
+        <tr>
+          <td>Responder a contatos de suporte</td>
+          <td>Execução de contrato (V) e legítimo interesse (IX)</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      Não enviamos e-mail de marketing ou promocional hoje. Se isso mudar no
+      futuro, pediremos seu consentimento específico e destacado antes, com
+      opção de recusa a qualquer momento.
+    </p>
+
+    <h2>5. Cookies</h2>
+    <p>
+      Este site usa apenas cookies estritamente necessários ao funcionamento
+      (por exemplo, manter sua sessão autenticada no painel). Não usamos
+      cookies de rastreamento publicitário, e não usamos ferramentas de
+      analytics de terceiros hoje. Se isso mudar, atualizaremos esta seção e
+      exibiremos um aviso de cookies com opção de recusa antes de ativar
+      qualquer cookie não essencial.
+    </p>
+
+    <h2>6. Com quem compartilhamos dados</h2>
+    <ul>
+      <li>
+        <strong>Provedores de infraestrutura:</strong> hospedagem, banco de
+        dados e envio de e-mail transacional, sob contrato e apenas na medida
+        necessária para operar a plataforma.
+      </li>
+      <li>
+        <strong>Processador de pagamentos PIX:</strong> quando a transação
+        exigir, apenas os dados necessários para processá-la.
+      </li>
+      <li>
+        <strong>Autoridades públicas:</strong> quando exigido por lei, ordem
+        judicial ou obrigação regulatória aplicável a instituições de
+        pagamento.
+      </li>
+    </ul>
+    <p>Não vendemos dados pessoais a terceiros.</p>
+
+    <h2>7. Transferência internacional</h2>
+    <p>
+      Nossa infraestrutura principal roda na região <strong>São Paulo (sa-east-1)</strong>
+      da AWS — os dados descritos nesta política ficam armazenados no Brasil.
+      Caso algum serviço auxiliar processe dados fora do país no futuro,
+      faremos isso apenas com provedores que ofereçam garantias adequadas de
+      proteção, conforme o art. 33 da LGPD, e atualizaremos esta política antes.
+    </p>
+
+    <h2>8. Por quanto tempo guardamos seus dados</h2>
+    <p>
+      Mantemos seus dados enquanto sua conta estiver ativa e pelo tempo
+      adicional necessário para cumprir obrigações legais, regulatórias ou
+      para defesa em processos judiciais/administrativos (por exemplo,
+      registros financeiros exigidos pela regulação de instituições de
+      pagamento). Após esse prazo, os dados são eliminados ou anonimizados.
+    </p>
+
+    <h2>9. Segurança</h2>
+    <p>
+      Senhas são armazenadas com hash Argon2id (nunca em texto puro); toda
+      comunicação usa criptografia em trânsito (HTTPS/TLS); oferecemos
+      verificação em duas etapas (TOTP) e chaves de acesso (passkeys); nosso
+      banco de dados usa controle de acesso por linha (Row Level Security)
+      para isolar dados entre contas; e mantemos registro de eventos de
+      segurança para auditoria e resposta a incidentes.
+    </p>
+
+    <h2>10. Seus direitos</h2>
+    <p>Como titular dos dados, você pode solicitar a qualquer momento, gratuitamente:</p>
+    <ul>
+      <li>Confirmação de que tratamos seus dados, e acesso a eles;</li>
+      <li>Correção de dados incompletos, inexatos ou desatualizados;</li>
+      <li>Anonimização, bloqueio ou eliminação de dados desnecessários ou tratados em desconformidade com a lei;</li>
+      <li>Portabilidade dos dados a outro fornecedor de serviço;</li>
+      <li>Eliminação dos dados tratados com base no seu consentimento;</li>
+      <li>Informação sobre com quem compartilhamos seus dados;</li>
+      <li>Informação sobre a possibilidade de não fornecer consentimento e as consequências de recusar;</li>
+      <li>Revogação do consentimento, quando esta for a base legal aplicável.</li>
+    </ul>
+    <p>
+      Para exercer qualquer um desses direitos, escreva para
+      <a href="mailto:privacidade@titanshub.com.br">privacidade@titanshub.com.br</a>.
+      Responderemos dentro dos prazos previstos pela LGPD.
+    </p>
+
+    <h2>11. Menores de idade</h2>
+    <p>
+      Nossos serviços são destinados a pessoas com capacidade civil plena
+      (18 anos ou mais), por envolverem operações financeiras. Não coletamos
+      intencionalmente dados de menores de idade.
+    </p>
+
+    <h2>12. Encarregado pelo tratamento de dados (DPO)</h2>
+    <p>
+      Enquanto formalizamos a indicação de um encarregado dedicado, o canal
+      <a href="mailto:privacidade@titanshub.com.br">privacidade@titanshub.com.br</a>
+      atende a todas as funções previstas no art. 41 da LGPD: receber
+      comunicações de titulares e da Autoridade Nacional de Proteção de Dados
+      (ANPD), prestar esclarecimentos e adotar providências.
+    </p>
+
+    <h2>13. Alterações desta política</h2>
+    <p>
+      Podemos atualizar esta política para refletir mudanças em nossos
+      serviços ou na legislação. A data no topo desta página sempre indica a
+      versão vigente; mudanças relevantes serão comunicadas por e-mail ou
+      aviso na plataforma.
+    </p>
+  </div>
+</SiteLayout>
+
+<style>
+  .legal {
+    max-width: 760px;
+    padding-block: 56px 96px;
+  }
+  .legal__updated {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0 0 8px;
+  }
+  .legal h1 {
+    margin: 0 0 32px;
+    font-size: clamp(28px, 4vw, 40px);
+  }
+  .legal h2 {
+    margin: 40px 0 12px;
+    font-size: 20px;
+  }
+  .legal p,
+  .legal li {
+    color: var(--paper);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  .legal ul {
+    padding-left: 20px;
+    display: grid;
+    gap: 8px;
+  }
+  .legal a {
+    color: var(--signal);
+    text-decoration: underline;
+  }
+  .legal__table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  .legal__table th,
+  .legal__table td {
+    border: 1px solid var(--ink-line-soft);
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .legal__table th {
+    background: var(--ink-raised);
+    color: var(--faint);
+    font-weight: 600;
+  }
+</style>

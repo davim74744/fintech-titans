@@ -15,9 +15,12 @@
  * global (`--ttx-brand` do resto do painel continua roxo até essa decisão
  * ser confirmada).
  *
- * A divisão em colunas só entra a partir de 700px. No celular o banner some
- * de vez (pedido do usuário — a imagem é só de computador): só o formulário
- * aparece, ocupando a tela inteira.
+ * A divisão em colunas só entra a partir de 1025px (desktop de verdade). No
+ * celular E no tablet o banner some de vez (pedido do usuário — a imagem é
+ * só de computador, e tablet deve se comportar como celular aqui): só o
+ * formulário aparece, ocupando a tela inteira. 1025px em vez de 1024px de
+ * propósito — os dois tamanhos de tablet mais comuns (768 retrato, 1024
+ * paisagem) ficam de fora; só telas mais largas que isso pegam o banner.
  */
 .ttx-login-split {
   --ttx-login-navy-deep: #040914;
@@ -33,7 +36,18 @@
   --ttx-login-black-side: #1b1925;
 
   position: relative;
+  /* `100dvh` depois de `100vh` (não no lugar) — navegador sem suporte a
+   * `dvh` ignora essa segunda linha e fica com `vh`; com suporte, `dvh`
+   * ganha por vir depois. Achado real (prints do usuário): `100vh` no
+   * celular conta com a barra de endereço/ferramentas do navegador
+   * ESCONDIDA (o maior tamanho possível) — com ela visível (o normal,
+   * sem ter rolado antes), a tela útil de verdade é menor, sobrando um
+   * vão da cor de `body` (fora desta caixa) entre o fim do formulário e o
+   * fim físico da tela, com a barra do rodapé (`bottom: 0`) grudada no
+   * fim ERRADO (desta caixa) em vez do fim de verdade. `dvh` mede a
+   * viewport visível de verdade, incluindo esses estados. */
   min-height: 100vh;
+  min-height: 100dvh;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -41,8 +55,9 @@
 }
 
 .ttx-login-split__banner {
-  /* Escondido no celular de propósito (pedido do usuário: essa imagem é só
-   * de computador) — só volta a `flex` dentro do @media de 700px abaixo. */
+  /* Escondido no celular E no tablet de propósito (pedido do usuário: essa
+   * imagem é só de computador) — só volta a `flex` dentro do @media de
+   * 1025px abaixo. */
   display: none;
   position: relative;
   align-items: center;
@@ -51,10 +66,17 @@
   height: 28vh;
   min-height: 200px;
   border-bottom: 1px solid var(--ttx-border);
+  /* Achado real: `createPortal` pra `document.body` (mais acima) tira este
+   * elemento de dentro de `.ttx-login-split` — que é onde `--ttx-login-*`
+   * são definidas (`:root` não, de propósito, ver comentário lá em cima).
+   * Variável CSS só herda de quem a DEFINE pra baixo na árvore; fora dela,
+   * `var(--ttx-login-navy-deep)` não resolve pra nada e o `background`
+   * inteiro cai pra `none` (achado ao vivo: `backgroundImage` virou "none"
+   * depois do portal). Valores fixos aqui, não a variável. */
   background:
     radial-gradient(circle at 30% 35%, rgba(34, 211, 238, 0.28), transparent 60%),
     radial-gradient(circle at 70% 65%, rgba(29, 78, 216, 0.55), transparent 65%),
-    linear-gradient(135deg, var(--ttx-login-navy-deep) 0%, var(--ttx-login-navy) 100%);
+    linear-gradient(135deg, #040914 0%, #0a1633 100%);
 }
 .ttx-login-split__logo {
   position: relative;
@@ -89,16 +111,18 @@
    * precisa crescer, senão tudo colide/quebra linha. */
   max-width: 432px;
   margin: 0 auto;
-  /* `padding-bottom` bem maior que o topo desloca o centro (`justify-
-   * content:center` continua sendo quem centraliza — o padding só encolhe a
-   * caixa de baixo pra cima) — pedido do usuário pra tirar o formulário do
-   * meio exato da tela, mais pra cima (aumentado de novo, pedido do usuário
-   * pra subir mais um pouco). Responsivo em vh, não px fixo. */
+  /* Achado real: o `padding-bottom: 20vh` original (comentário abaixo)
+   * criava um gap enorme entre o switch-card e a barra de rodapé
+   * (`.ttx-login-split__mobile-accent`) depois dela virar elemento normal
+   * no fluxo (não é mais `position: fixed`) — o padding empurrava o fim do
+   * CONTEÚDO pra baixo, e a barra vem logo depois dele. Reduzido aqui (base
+   * = celular/tablet, onde a barra existe); o valor grande original volta
+   * só no desktop (`@media` abaixo), onde não tem barra pra atrapalhar. */
   padding-top: var(--ttx-space-4);
-  padding-bottom: 20vh;
+  padding-bottom: var(--ttx-space-6);
 }
 
-@media (min-width: 700px) {
+@media (min-width: 1025px) {
   .ttx-login-split {
     display: grid;
     /* +20% (era 440px) — acompanha o crescimento de `.ttx-login-split__content`. */
@@ -106,7 +130,24 @@
   }
   .ttx-login-split__banner {
     display: flex;
-    height: auto;
+    /* Achado real: `.ttx-login-split` vira grid aqui, e por padrão os dois
+     * itens da linha (banner + painel do formulário) esticam pra bater a
+     * altura do MAIOR — como o cadastro (6 campos) é bem mais alto que o
+     * login (2 campos), o banner (e o gradiente radial dele, posicionado em
+     * % da própria caixa) mudava de tamanho/proporção ao trocar entre os
+     * dois. `position: sticky` (tentativa anterior) só fica parado DENTRO da
+     * própria célula do grid — como a célula ainda cresce junto com o
+     * formulário mais alto, o usuário via o gradiente "andar" com o scroll
+     * de qualquer jeito. `fixed` tira o banner do fluxo do grid de vez,
+     * preso na viewport sempre, disso não depende de altura de célula
+     * nenhuma. `right: min(528px, 100%)` replica a largura que a coluna
+     * `1fr` tinha (a segunda coluna do grid é `min(528px, 100%)`) sem
+     * precisar de `calc()`. */
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: min(528px, 100%);
+    height: 100vh;
     min-height: 0;
     border-bottom: none;
     /* A linha entre azul e preto: antes era um truque de clip-path duplicado
@@ -129,11 +170,24 @@
     width: min(1050px, 72%);
   }
   .ttx-login-split__panel {
+    /* Explícito porque o banner virou `position: fixed` (fora do fluxo do
+     * grid) — sem isso o painel, único item que sobra no fluxo, seria
+     * auto-posicionado na primeira coluna (1fr, embaixo do banner fixo) em
+     * vez da segunda (min(528px, 100%), onde sempre esteve). */
+    grid-column: 2;
     justify-content: center;
     padding: var(--ttx-space-6) var(--ttx-space-8);
   }
   .ttx-login-split__content {
     margin: 0 auto;
+    /* `padding-bottom` bem maior que o topo desloca o centro (`justify-
+     * content:center` continua sendo quem centraliza — o padding só encolhe
+     * a caixa de baixo pra cima) — pedido do usuário pra tirar o formulário
+     * do meio exato da tela, mais pra cima. Só no desktop: no celular/tablet
+     * isso empurrava a barra de rodapé pra longe do switch-card (ver regra
+     * base de `.ttx-login-split__content` acima) — lá não tem esse
+     * problema, a barra nem aparece (`display: none` mais abaixo). */
+    padding-bottom: 20vh;
   }
   /* Referência só pra celular (pedido do usuário) — a partir daqui já é
    * desktop, então some. */
@@ -142,36 +196,41 @@
   }
 }
 
-/* Barra de gradiente decorativa no rodapé — só no celular (pedido do
- * usuário, com cores do nosso projeto em vez das da imagem de referência
- * que ele mandou). Mesmas variáveis do gradiente do banner (linha ~28), só
- * numa faixa horizontal fixa colada no fim da tela. */
+/* Barra de gradiente decorativa no rodapé — aparece no celular e no tablet
+ * (pedido do usuário, com cores do nosso projeto em vez das da imagem de
+ * referência que ele mandou). Mesmas cores do gradiente do banner (regra
+ * `.ttx-login-split__banner` acima).
+ *
+ * Achado real: `position: fixed` deu trabalho demais pra pouco ganho aqui —
+ * bug do WebKit com `overflow: hidden` (corrigido com portal), depois as
+ * variáveis de cor escopadas a `.ttx-login-split` que o portal quebrou
+ * (corrigido com valores fixos), depois ainda inconsistente em mobile de
+ * verdade (celular do usuário) mesmo com os dois consertos. Pedido do
+ * usuário: tira o `fixed` de vez. Volta a ser elemento normal, no fluxo da
+ * página (não mais portal — só existia por causa do `fixed`) — aparece uma
+ * vez, no fim do conteúdo, sem acompanhar o scroll. */
 .ttx-login-split__mobile-accent {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
   /* +50% (era 6px), depois +70% (era 9px), pedido do usuário. */
   height: 15px;
-  background: linear-gradient(
-    90deg,
-    var(--ttx-login-navy-mid) 0%,
-    var(--ttx-login-blue) 50%,
-    var(--ttx-login-cyan) 100%
-  );
-  pointer-events: none;
+  background: linear-gradient(90deg, #12276b 0%, #1d4ed8 50%, #22d3ee 100%);
 }
 
 .ttx-login-split__mini-logo {
-  /* +20% (era 44px). */
-  width: 53px;
-  height: 53px;
-  border-radius: var(--ttx-radius-md);
-  /* Mais respiro (era var(--ttx-space-4), 16px, depois 28px) — pedido do
-   * usuário: com as coisas maiores (+20%), os espaços com o valor antigo
-   * ficavam apertados/colados; aumentado de novo pra dar mais distância até
-   * "Acesse sua conta"/"Criar conta" logo abaixo. */
-  margin-bottom: 72px;
+  /* Trocado de ícone quadrado (53x53, era um recorte "reduzida" do banner)
+   * pra logotipo horizontal de verdade (arquivo novo do usuário,
+   * proporção ~3.3:1) — `width` fixo + `height: auto` preserva a proporção
+   * original em vez de esticar/achatar numa caixa quadrada. Sem
+   * `border-radius`: isso fazia sentido pro ícone quadrado tipo "badge",
+   * não pra um logotipo horizontal sem fundo próprio. */
+  width: 150px;
+  height: auto;
+  /* Mais respiro (era var(--ttx-space-4), 16px, depois 28px, depois 72px) —
+   * pedido do usuário: com as coisas maiores (+20%), os espaços com o valor
+   * antigo ficavam apertados/colados; aumentado pra dar mais distância até
+   * "Acesse sua conta"/"Criar conta" logo abaixo. Reduzido um pouco de novo
+   * (era 72px) — ficou grande demais depois da logo virar o logotipo
+   * horizontal (era ícone quadrado). */
+  margin-bottom: 56px;
 }
 
 .ttx-login-split__title {
@@ -188,7 +247,6 @@
    * nesta tela, não mexe no resto do painel. */
   margin-bottom: 22px;
 }
-
 .ttx-login-split .ttx-field label {
   /* +20% (era 13px, herdado de .ttx-field). */
   font-size: 16px;
@@ -298,6 +356,117 @@
   background: var(--ttx-bg-elevated-2);
 }
 
+/* Campo de celular (Celular, cadastro): gatilho do seletor de país
+ * (bandeira + "+DDI" + seta, CountryPicker) no lugar do ícone genérico dos
+ * outros campos — abre um popover ancorado nele, não um modal cheio. */
+.ttx-login-split__phone-ddi-trigger {
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--ttx-radius-sm);
+  background: transparent;
+  color: var(--ttx-text-secondary);
+  font-size: 16px;
+  cursor: pointer;
+}
+.ttx-login-split__phone-ddi-trigger:hover {
+  background: var(--ttx-bg-elevated-2);
+  color: var(--ttx-text);
+}
+/* SVG (country-flag-icons, proporção 3:2) — tamanho explícito porque o
+ * `<svg>` não tem intrínseco previsível sem isso; usado no gatilho do
+ * seletor E em cada item da lista dentro do popover. */
+.ttx-country-flag {
+  display: block;
+  width: 20px;
+  height: 14px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.ttx-login-split .ttx-field .ttx-login-split__phone-field input {
+  width: 100%;
+  /* Espaço pro gatilho (bandeira + "+DDI" + seta) antes do texto digitado —
+   * mais largo que os 46px do ícone simples dos outros campos porque o
+   * conteúdo varia com o tamanho do DDI (cobre até algo como "+971"). */
+  padding-left: 92px;
+}
+
+/* Painel do CountryPicker (Popover do Base UI) — busca + lista rolável de
+ * bandeira/nome/DDI. Mesma paleta escura fixa dos campos desta tela (não os
+ * tokens de tema claro/escuro globais — `.ttx-login-split` não muda com o
+ * tema do resto do painel). */
+.ttx-country-picker {
+  width: 280px;
+  max-height: 320px;
+  display: flex;
+  flex-direction: column;
+  background-color: rgb(19 19 27 / 1);
+  border: 1px solid var(--ttx-border-strong);
+  border-radius: var(--ttx-radius-md);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  padding: var(--ttx-space-2);
+  gap: var(--ttx-space-2);
+}
+.ttx-country-picker__search {
+  width: 100%;
+  height: 40px;
+  padding-inline: var(--ttx-space-3);
+  background-color: rgb(24 24 32 / 1);
+  border: 1px solid rgb(43 43 59 / 1);
+  border-radius: var(--ttx-radius-sm);
+  color: var(--ttx-text);
+  font-size: 15px;
+}
+.ttx-country-picker__search:focus-visible {
+  outline: none;
+  border-color: var(--ttx-login-blue);
+}
+.ttx-country-picker__list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.ttx-country-picker__item {
+  display: flex;
+  align-items: center;
+  gap: var(--ttx-space-2);
+  width: 100%;
+  padding: var(--ttx-space-2);
+  border: none;
+  border-radius: var(--ttx-radius-sm);
+  background: transparent;
+  color: var(--ttx-text);
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+.ttx-country-picker__item:hover,
+.ttx-country-picker__item[aria-selected='true'] {
+  background: var(--ttx-bg-elevated-2);
+}
+.ttx-country-picker__item-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ttx-country-picker__item-dial {
+  color: var(--ttx-text-muted);
+}
+.ttx-country-picker__empty {
+  padding: var(--ttx-space-3);
+  color: var(--ttx-text-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
 .ttx-login-split__forgot,
 .ttx-login-split__support {
   background: none;
@@ -397,11 +566,11 @@
 
 /* Passo de TOTP (LoginForm, step 'totp') — sem banner, formulário sozinho
  * centralizado na tela inteira (pedido do usuário). O grid de 2 colunas do
- * `@media (min-width: 700px)` abaixo vira 1 coluna só; `.ttx-login-split__panel`
+ * `@media (min-width: 1025px)` abaixo vira 1 coluna só; `.ttx-login-split__panel`
  * (flex:1) preenche tudo, e `.ttx-login-split__content` (já `margin:0 auto`,
  * `max-width:432px`) centraliza o formulário dentro dela — sem precisar de
  * nenhum CSS novo pra isso, só tirar a segunda coluna do grid. */
-@media (min-width: 700px) {
+@media (min-width: 1025px) {
   .ttx-login-split.ttx-login-split--no-banner {
     display: flex;
   }

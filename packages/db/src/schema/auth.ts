@@ -24,6 +24,8 @@ export const user = pgTable('user', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull(),
   twoFactorEnabled: boolean('two_factor_enabled').notNull().default(false),
+  phone: text('phone').notNull(),
+  referralCode: text('referral_code'),
 });
 
 export const session = pgTable('session', {

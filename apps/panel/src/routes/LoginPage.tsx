@@ -1,10 +1,14 @@
+import { Popover } from '@base-ui/react/popover';
 import { useLogin, useNotification } from '@refinedev/core';
 import { useQueryClient } from '@tanstack/react-query';
+import * as CountryFlags from 'country-flag-icons/react/3x2';
 import {
+  ChevronDown,
   ChevronRight,
   Eye,
   EyeOff,
   FingerprintPattern,
+  Gift,
   LifeBuoy,
   Lock,
   Mail,
@@ -13,6 +17,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   type ClipboardEvent,
+  type ComponentType,
   type FormEvent,
   type KeyboardEvent,
   type ReactNode,
@@ -21,9 +26,12 @@ import {
   useRef,
   useState,
 } from 'react';
+import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router';
 import banner from '../assets/titans-hub-banner.png';
-import miniLogo from '../assets/titans-logo-reduzida.png';
+import miniLogo from '../assets/titans-logo.png';
 import { ApiError, apiFetch } from '../lib/api.js';
+import { BRAZIL, COUNTRIES, type Country } from '../lib/countries.js';
 import {
   GENERIC_PASSKEY_LOGIN_ERROR,
   passkeyErrorCode,
@@ -51,69 +59,107 @@ function afterMinPending(startedAt: number, run: () => void) {
 }
 
 /**
- * Login em duas colunas verticais — banner à esquerda, formulário à direita
- * (prévia visual pedida pelo usuário; depois de testar um corte diagonal
- * por várias rodadas, o pedido final foi voltar pro corte reto vertical,
- * mantendo as cores/tamanhos/ajustes já validados). Cores ficam escopadas em
- * `.ttx-login-split` no app.css, sem tocar no `--ttx-brand` global ainda.
+ * Casca visual compartilhada por `/login` e `/register` (banner + coluna do
+ * formulário + logo) — duas colunas verticais, banner à esquerda, formulário
+ * à direita (prévia visual pedida pelo usuário; depois de testar um corte
+ * diagonal por várias rodadas, o pedido final foi voltar pro corte reto
+ * vertical, mantendo as cores/tamanhos/ajustes já validados). Cores ficam
+ * escopadas em `.ttx-login-split` no app.css, sem tocar no `--ttx-brand`
+ * global ainda.
+ *
+ * Achado real (pedido do usuário): login e cadastro eram duas telas
+ * alternadas por estado local (`mode`) na MESMA rota `/login` — sem URL
+ * própria pra cada uma. Virou duas rotas de verdade (`/login`, `/register`,
+ * ver App.tsx), cada uma com sua própria página; esta casca só recebe o
+ * formulário como `children`, sem saber qual é.
  *
  * Sem botões de OAuth de propósito — não temos GitHub/Google configurados no
  * Better Auth, e o próprio protótipo marcava esses botões pra fora.
  *
- * "Esqueci minha senha" e "Fale conosco" aparecem desabilitados: não existe
- * fluxo de recuperação de senha nem canal de suporte implementados ainda —
- * os botões são só pra fechar a comparação visual com a referência, sem
- * fingir uma funcionalidade que não existe.
+ * "Esqueci minha senha" leva pra `/esqueci-senha` (MAIL-03, fluxo de verdade
+ * contra o Better Auth). "Fale conosco" continua desabilitado: não existe
+ * canal de suporte implementado ainda — o botão é só pra fechar a comparação
+ * visual com a referência, sem fingir uma funcionalidade que não existe.
+ *
+ * Achado real (usuário viu o gradiente do banner "andar" com o scroll,
+ * mesmo depois de `position: fixed` — testado programaticamente e
+ * funcionando num Chromium comum, sem reproduzir). WebKit/Safari (inclusive
+ * iOS) tem um bug antigo e bem documentado: `position: fixed` dentro de um
+ * ancestral com `overflow: hidden` (`.ttx-login-split` tem isso, pro glow do
+ * gradiente não vazar) não fica fixo na viewport de verdade — o navegador
+ * trata como se fosse `absolute` relativo a esse ancestral, e ele rola
+ * junto. Portal (`createPortal` pra `document.body`) tira o banner e a
+ * barra do celular/tablet de dentro dessa árvore inteiramente — não
+ * depende de qual navegador tem qual bug de containing block, funciona
+ * em qualquer um.
  */
+function AuthLayout({ hideBanner, children }: { hideBanner?: boolean; children: ReactNode }) {
+  const bannerElement = !hideBanner && (
+    <div className="ttx-login-split__banner" aria-hidden="true">
+      {/* `<picture>` + `<source media>`, não só CSS `display:none` — o
+       * `display:none` já escondia visualmente no celular, mas o
+       * navegador baixava os 549KB da imagem de qualquer jeito (uma
+       * `<img>` normal sempre busca o `src`, escondida ou não). Assim o
+       * banner só é baixado quando a media query bate de verdade (mesmo
+       * breakpoint de 1025px do app.css — celular E tablet ficam de
+       * fora, pedido do usuário); no celular/tablet carrega só o
+       * placeholder transparente de 1x1. */}
+      {/* Achado real: o tamanho de `.ttx-login-split__logo` (width:
+       * min(...)) precisa ir no `<picture>`, não no `<img>` — sem isso o
+       * `<picture>` assume a largura NATURAL da imagem (2155px) pro
+       * próprio cálculo de layout, mesmo com o `<img>` renderizando bem
+       * menor por CSS; o flex do banner centralizava essa caixa invisível
+       * enorme, não a imagem visível, deixando tudo puxado pra esquerda. */}
+      <picture className="ttx-login-split__logo">
+        <source media="(min-width: 1025px)" srcSet={banner} />
+        <img
+          src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="
+          alt=""
+        />
+      </picture>
+    </div>
+  );
+  return (
+    <main className={hideBanner ? 'ttx-login-split ttx-login-split--no-banner' : 'ttx-login-split'}>
+      {bannerElement && createPortal(bannerElement, document.body)}
+      <div className="ttx-login-split__panel">
+        <div className="ttx-login-split__content">
+          <img src={miniLogo} alt="TitansHub" className="ttx-login-split__mini-logo" />
+          {children}
+        </div>
+      </div>
+      {/* Barra decorativa no rodapé — aparece no celular e no tablet (CSS,
+       * mesmo breakpoint de 1025px do banner — os dois ficam sem banner
+       * agora), cores do projeto em vez das da imagem de referência que o
+       * usuário mandou. Não é mais `position: fixed` nem portal (pedido do
+       * usuário — ver comentário em app.css) — elemento normal, no fluxo. */}
+      {!hideBanner && <div className="ttx-login-split__mobile-accent" aria-hidden="true" />}
+    </main>
+  );
+}
+
 export function LoginPage() {
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const navigate = useNavigate();
   // Passo de TOTP (LoginForm) some com o banner de propósito, pedido do
   // usuário — a tela de código fica só com o formulário, centralizada.
   const [totpActive, setTotpActive] = useState(false);
   return (
-    <main className={totpActive ? 'ttx-login-split ttx-login-split--no-banner' : 'ttx-login-split'}>
-      {!totpActive && (
-        <div className="ttx-login-split__banner" aria-hidden="true">
-          {/* `<picture>` + `<source media>`, não só CSS `display:none` — o
-           * `display:none` já escondia visualmente no celular, mas o
-           * navegador baixava os 549KB da imagem de qualquer jeito (uma
-           * `<img>` normal sempre busca o `src`, escondida ou não). Assim o
-           * banner só é baixado quando a media query bate de verdade (mesmo
-           * breakpoint de 700px do app.css); no celular carrega só o
-           * placeholder transparente de 1x1. */}
-          {/* Achado real: o tamanho de `.ttx-login-split__logo` (width:
-           * min(...)) precisa ir no `<picture>`, não no `<img>` — sem isso o
-           * `<picture>` assume a largura NATURAL da imagem (2155px) pro
-           * próprio cálculo de layout, mesmo com o `<img>` renderizando bem
-           * menor por CSS; o flex do banner centralizava essa caixa invisível
-           * enorme, não a imagem visível, deixando tudo puxado pra esquerda. */}
-          <picture className="ttx-login-split__logo">
-            <source media="(min-width: 700px)" srcSet={banner} />
-            <img
-              src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="
-              alt=""
-            />
-          </picture>
-        </div>
-      )}
-      <div className="ttx-login-split__panel">
-        <div className="ttx-login-split__content">
-          <img src={miniLogo} alt="TitansHub" className="ttx-login-split__mini-logo" />
-          {mode === 'login' ? (
-            <LoginForm
-              onSwitchToSignup={() => setMode('signup')}
-              onTotpStepChange={setTotpActive}
-            />
-          ) : (
-            <SignupForm onSwitchToLogin={() => setMode('login')} />
-          )}
-        </div>
-      </div>
-      {/* Barra decorativa no rodapé — só aparece no celular (CSS, mesmo
-       * breakpoint de 700px), cores do projeto em vez das da imagem de
-       * referência que o usuário mandou. */}
-      {!totpActive && <div className="ttx-login-split__mobile-accent" aria-hidden="true" />}
-    </main>
+    <AuthLayout hideBanner={totpActive}>
+      <LoginForm
+        onSwitchToSignup={() => navigate('/register')}
+        onForgotPassword={() => navigate('/esqueci-senha')}
+        onTotpStepChange={setTotpActive}
+      />
+    </AuthLayout>
+  );
+}
+
+export function RegisterPage() {
+  const navigate = useNavigate();
+  return (
+    <AuthLayout>
+      <SignupForm onSwitchToLogin={() => navigate('/login')} />
+    </AuthLayout>
   );
 }
 
@@ -413,6 +459,7 @@ function IconField({
   type = 'text',
   autoComplete,
   placeholder,
+  required = true,
   value,
   onChange,
   icon,
@@ -422,6 +469,8 @@ function IconField({
   type?: string;
   autoComplete?: string;
   placeholder: string;
+  /** Falso só pro Código de Indicação até agora — todos os outros campos deste form são obrigatórios. */
+  required?: boolean;
   value: string;
   onChange: (value: string) => void;
   icon: ReactNode;
@@ -439,7 +488,7 @@ function IconField({
           type={type}
           autoComplete={autoComplete}
           placeholder={placeholder}
-          required
+          required={required}
           value={value}
           onChange={(e) => onChange(e.target.value)}
         />
@@ -450,12 +499,15 @@ function IconField({
 
 function PasswordField({
   id,
+  label = 'Senha',
   autoComplete,
   value,
   onChange,
   minLength,
 }: {
   id: string;
+  /** "Confirmar senha" reusa este componente (mesmo olhinho/estilo), só troca o rótulo. */
+  label?: string;
   autoComplete: string;
   value: string;
   onChange: (value: string) => void;
@@ -464,7 +516,7 @@ function PasswordField({
   const [visible, setVisible] = useState(false);
   return (
     <div className="ttx-field">
-      <label htmlFor={id}>Senha</label>
+      <label htmlFor={id}>{label}</label>
       {/* `position:relative` fica só neste wrapper (em volta do input, sem o
        * label) — antes envolvia o campo inteiro (label + input), então o
        * botão "olhinho" centralizava (top:50%) na altura do bloco inteiro,
@@ -502,6 +554,162 @@ function PasswordField({
 }
 
 /**
+ * Formatação `(XX) 9XXXX-XXXX` só faz sentido pro número nacional
+ * brasileiro (DDD de 2 dígitos + 9 dígitos, o primeiro sendo o "9" fixo dos
+ * celulares) — pra qualquer outro país só mostramos os dígitos crus, sem
+ * inventar uma máscara que não foi verificada pra aquele formato.
+ */
+function formatBrPhoneDisplay(digits: string): string {
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 7) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+}
+
+/**
+ * Achado real: a primeira versão desenhava a bandeira com emoji (Regional
+ * Indicator Symbols) — sem a fonte colorida certa no sistema, o navegador
+ * cai pro fallback de texto simples ("BR" em vez do desenho da bandeira,
+ * visto ao testar de verdade). SVG de `country-flag-icons` (3x2, MIT,
+ * ~1KB por bandeira) não depende de fonte nenhuma.
+ */
+function CountryFlag({ iso2, className }: { iso2: string; className: string }) {
+  const Flag = (CountryFlags as Record<string, ComponentType<{ className?: string }>>)[iso2];
+  return Flag ? <Flag className={className} /> : null;
+}
+
+function normalizeForSearch(text: string): string {
+  return text
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '');
+}
+
+/**
+ * Painel de escolha de país — pedido do usuário: "ícone de vários países com
+ * o prefixo... abre tipo um mini modal, com o prefixo, a bandeira, e o nome
+ * do país". `Popover` do Base UI (não `Dialog`): ancora no gatilho em vez de
+ * centralizar/escurecer a tela inteira, mais perto do "mini" pedido do que
+ * um modal cheio. `open`/`onOpenChange` controlados só pra poder fechar
+ * sozinho ao escolher um país (`onClick` do item).
+ */
+function CountryPicker({
+  country,
+  onChange,
+}: {
+  country: Country;
+  onChange: (country: Country) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  // Achado real (testado ao vivo): sem tirar acento, buscar "japa" não batia
+  // com "Japão" ("ã" ≠ "a") — bem provável de acontecer com usuário
+  // brasileiro digitando sem acento de propósito. NFD decompõe a letra do
+  // acento em caracteres separados (`a` + marca combinante), daí é só
+  // remover as marcas (intervalo Unicode das combining diacritical marks).
+  const normalizedQuery = normalizeForSearch(query);
+  const filtered = normalizedQuery
+    ? COUNTRIES.filter(
+        (c) => normalizeForSearch(c.name).includes(normalizedQuery) || c.dial.includes(normalizedQuery),
+      )
+    : COUNTRIES;
+
+  return (
+    <Popover.Root
+      open={open}
+      onOpenChange={(next: boolean) => {
+        setOpen(next);
+        if (!next) setQuery('');
+      }}
+    >
+      <Popover.Trigger className="ttx-login-split__phone-ddi-trigger" aria-label="Escolher país">
+        <CountryFlag iso2={country.iso2} className="ttx-country-flag" />
+        <span>+{country.dial}</span>
+        <ChevronDown size={14} strokeWidth={2.5} />
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner sideOffset={8} align="start">
+          <Popover.Popup className="ttx-country-picker">
+            <input
+              type="text"
+              className="ttx-country-picker__search"
+              placeholder="Buscar país ou código"
+              // biome-ignore lint/a11y/noAutofocus: painel abre pra busca ser o primeiro passo — pedido do padrão descrito pelo usuário
+              autoFocus
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <div className="ttx-country-picker__list" role="listbox">
+              {filtered.map((c) => (
+                <button
+                  key={c.iso2}
+                  type="button"
+                  role="option"
+                  aria-selected={c.iso2 === country.iso2}
+                  className="ttx-country-picker__item"
+                  onClick={() => {
+                    onChange(c);
+                    setQuery('');
+                    setOpen(false);
+                  }}
+                >
+                  <CountryFlag iso2={c.iso2} className="ttx-country-flag" />
+                  <span className="ttx-country-picker__item-name">{c.name}</span>
+                  <span className="ttx-country-picker__item-dial">+{c.dial}</span>
+                </button>
+              ))}
+              {filtered.length === 0 && (
+                <p className="ttx-country-picker__empty">Nenhum país encontrado.</p>
+              )}
+            </div>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
+function PhoneField({
+  id,
+  country,
+  onCountryChange,
+  value,
+  onChange,
+}: {
+  id: string;
+  country: Country;
+  onCountryChange: (country: Country) => void;
+  /** Dígitos do número nacional só (sem prefixo do país, sem máscara). */
+  value: string;
+  onChange: (digits: string) => void;
+}) {
+  const isBr = country.iso2 === 'BR';
+  // Formato BR é fixo (11 dígitos); pra outros países não temos máscara
+  // verificada, então só limitamos a um teto genérico alto o bastante pra
+  // não cortar um número internacional válido.
+  const maxDigits = isBr ? 11 : 14;
+  return (
+    <div className="ttx-field">
+      <label htmlFor={id}>Celular</label>
+      <div className="ttx-login-split__icon-field ttx-login-split__phone-field">
+        <CountryPicker country={country} onChange={onCountryChange} />
+        <input
+          id={id}
+          name={id}
+          type="tel"
+          inputMode="numeric"
+          autoComplete="tel-national"
+          placeholder={isBr ? '(00) 00000-0000' : 'Número, com DDD/código de área'}
+          required
+          value={isBr ? formatBrPhoneDisplay(value) : value}
+          onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, maxDigits))}
+        />
+      </div>
+    </div>
+  );
+}
+
+/**
  * Mensagem por código de erro do desafio de MFA (two-factor plugin,
  * `verify-totp`/`verify-backup-code`) — códigos vêm de
  * `TWO_FACTOR_ERROR_CODES` (better-auth), não inventados aqui.
@@ -524,9 +732,11 @@ function totpErrorMessage(error: unknown): string {
 
 function LoginForm({
   onSwitchToSignup,
+  onForgotPassword,
   onTotpStepChange,
 }: {
   onSwitchToSignup: () => void;
+  onForgotPassword: () => void;
   onTotpStepChange: (active: boolean) => void;
 }) {
   const [phase, setPhase] = useState<SubmitPhase>('idle');
@@ -786,7 +996,7 @@ function LoginForm({
         value={password}
         onChange={setPassword}
       />
-      <button type="button" className="ttx-login-split__forgot" disabled title="Em breve">
+      <button type="button" className="ttx-login-split__forgot" onClick={onForgotPassword}>
         Esqueci minha senha
       </button>
       {turnstile?.enabled && <div ref={turnstileRef} className="ttx-login-split__turnstile" />}
@@ -831,7 +1041,11 @@ function SignupForm({ onSwitchToLogin }: { onSwitchToLogin: () => void }) {
   const queryClient = useQueryClient();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [phoneCountry, setPhoneCountry] = useState<Country>(BRAZIL);
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [referralCode, setReferralCode] = useState('');
   const [phase, setPhase] = useState<SubmitPhase>('idle');
   const [error, setError] = useState<string | null>(null);
   const pendingStartedAt = useRef(0);
@@ -845,6 +1059,22 @@ function SignupForm({ onSwitchToLogin }: { onSwitchToLogin: () => void }) {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
+    // Validação client-side barata antes de gastar uma chamada de rede —
+    // as duas checagens abaixo não dependem do servidor pra saber que vão
+    // falhar. `phase` fica em 'idle' nesses casos (não chega a "pending"),
+    // então o botão não anima como se tivesse enviado.
+    // Só o formato brasileiro tem tamanho conhecido/validado (11 dígitos);
+    // pra outros países aceitamos qualquer coisa que pareça um número de
+    // verdade (mínimo genérico) em vez de inventar uma regra por país.
+    const phoneValid = phoneCountry.iso2 === 'BR' ? phone.length === 11 : phone.length >= 4;
+    if (!phoneValid) {
+      setError('Informe um celular válido, com DDD.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError('As senhas não coincidem.');
+      return;
+    }
     pendingStartedAt.current = Date.now();
     setPhase('pending');
     setError(null);
@@ -852,7 +1082,18 @@ function SignupForm({ onSwitchToLogin }: { onSwitchToLogin: () => void }) {
       const signUpToken = turnstile?.enabled ? consumeToken() : null;
       await apiFetch('/api/auth/sign-up/email', {
         method: 'POST',
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify({
+          name,
+          email,
+          password,
+          // Canônico: código do país + número nacional, só dígitos, sem "+"
+          // nem máscara — auth-config.ts (additionalField `phone`).
+          phone: phoneCountry.dial + phone,
+          // Omitido (não string vazia) quando em branco — additionalField
+          // opcional no Better Auth (auth-config.ts); enviar '' gravaria uma
+          // string vazia em vez de deixar a coluna null.
+          ...(referralCode ? { referralCode } : {}),
+        }),
         headers: signUpToken ? { 'x-turnstile-token': signUpToken } : {},
       });
       // Token do Turnstile é de uso único — o sign-in automático abaixo
@@ -885,8 +1126,8 @@ function SignupForm({ onSwitchToLogin }: { onSwitchToLogin: () => void }) {
       <h1 className="ttx-login-split__title">Criar conta</h1>
       <IconField
         id="name"
-        label="Nome"
-        placeholder="Seu nome"
+        label="Nome completo"
+        placeholder="Digite seu nome completo"
         value={name}
         onChange={setName}
         icon={<User size={18} strokeWidth={2.5} />}
@@ -896,10 +1137,17 @@ function SignupForm({ onSwitchToLogin }: { onSwitchToLogin: () => void }) {
         label="E-mail"
         type="email"
         autoComplete="email"
-        placeholder="Seu Email"
+        placeholder="Digite seu e-mail"
         value={email}
         onChange={setEmail}
         icon={<Mail size={18} strokeWidth={2.5} />}
+      />
+      <PhoneField
+        id="phone"
+        country={phoneCountry}
+        onCountryChange={setPhoneCountry}
+        value={phone}
+        onChange={setPhone}
       />
       <PasswordField
         id="signup-password"
@@ -907,6 +1155,24 @@ function SignupForm({ onSwitchToLogin }: { onSwitchToLogin: () => void }) {
         value={password}
         onChange={setPassword}
         minLength={8}
+      />
+      <PasswordField
+        id="signup-confirm-password"
+        label="Confirmar senha"
+        autoComplete="new-password"
+        value={confirmPassword}
+        onChange={setConfirmPassword}
+        minLength={8}
+      />
+      <IconField
+        id="referral-code"
+        label="Código de Indicação"
+        autoComplete="off"
+        placeholder="Se tiver um código, digite aqui"
+        required={false}
+        value={referralCode}
+        onChange={setReferralCode}
+        icon={<Gift size={18} strokeWidth={2.5} />}
       />
       {error && (
         <p role="alert" className="ttx-login-split__error">

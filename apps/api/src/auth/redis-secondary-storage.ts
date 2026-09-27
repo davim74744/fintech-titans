@@ -27,10 +27,15 @@ export const redisSecondaryStorage = {
   async get(key: string) {
     return redis.get(key);
   },
+  // MAIL-02 (docs/plan.md): antes era GET seguido de DEL — duas idas
+  // separadas ao Redis, não atômico. O internal-adapter.mjs do better-auth
+  // documenta explicitamente que `getAndDelete` precisa ser atômico pra
+  // garantir consumo single-use de token (verificação de e-mail, reset de
+  // senha, marcadores internos do plugin two-factor). `GETDEL` (Redis
+  // ≥ 6.2, temos 7.4) faz get+delete numa única operação atômica no
+  // servidor Redis — sem essa janela de corrida.
   async getAndDelete(key: string) {
-    const value = await redis.get(key);
-    if (value !== null) await redis.del(key);
-    return value;
+    return redis.getdel(key);
   },
   async increment(key: string, ttl: number) {
     const value = await redis.incr(key);

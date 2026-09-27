@@ -47,6 +47,23 @@ const features = [
   },
 ];
 
+const comparison = {
+  before: [
+    'Comprador precisa criar conta pra pagar',
+    'Checkout genérico, fora do domínio da loja',
+    'Notificação só por e-mail, se notificar',
+    'Webhook sem reenvio — você descobre a falha pelo suporte',
+    'Senha compartilhada com o time todo',
+  ],
+  after: [
+    'Comprador só informa o necessário, sem criar conta',
+    'Checkout no domínio da sua loja, com seu tema',
+    'Painel em tempo real, com central de notificações e histórico',
+    'Webhook assinado com reenvio automático em caso de falha',
+    'Convite por papel — financeiro, dev, leitura — sem dividir senha',
+  ],
+};
+
 const securityPoints = [
   {
     title: 'Autenticação com passkey e MFA',
@@ -84,6 +101,29 @@ const faqs = [
     a: 'Hoje o produto é focado em PIX. Outros meios de pagamento não estão no escopo atual.',
   },
 ];
+
+/* Mockup do checkout no hero — a coisa mais característica desse produto
+ * especifico (QR + copia-e-cola), não um headline com gradiente genérico.
+ * Gerado por código pra garantir os 3 "olhos" de posição corretos; o resto
+ * é preenchimento pseudo-aleatório determinístico (mesmo build, mesmo
+ * resultado) só pra ler como QR de longe — não é um QR de verdade. */
+const QR = 17;
+const EYE = 7;
+const eyes = [
+  { x: 0, y: 0 },
+  { x: QR - EYE, y: 0 },
+  { x: 0, y: QR - EYE },
+];
+function inEyeZone(x: number, y: number) {
+  return eyes.some((e) => x >= e.x - 1 && x <= e.x + EYE && y >= e.y - 1 && y <= e.y + EYE);
+}
+const qrModules: { x: number; y: number }[] = [];
+for (let y = 0; y < QR; y++) {
+  for (let x = 0; x < QR; x++) {
+    if (inEyeZone(x, y)) continue;
+    if ((x * 131 + y * 977 + x * y * 7) % 100 < 45) qrModules.push({ x, y });
+  }
+}
 ---
 
 <SiteLayout
@@ -91,19 +131,56 @@ const faqs = [
   description="Checkout PIX, API para lojas próprias, painel financeiro e domínio próprio — sem marketplace, sem cartão."
 >
   <section class="hero">
-    <div class="shell hero__inner">
-      <p class="eyebrow">Checkout PIX</p>
-      <h1>PIX no seu checkout, sem reconstruir sua loja</h1>
-      <p class="hero__lede">
-        Uma API para criar sessões de pagamento, um checkout com QR code e copia-e-cola no seu
-        domínio, e um painel para acompanhar tudo — feito para lojas de produtos físicos e
-        infoprodutos que já têm carrinho, estoque e área de membros próprios.
-      </p>
-      <div class="hero__actions">
-        <a class="btn btn--primary btn--lg" href="#cadastro">Criar conta</a>
-        <a class="btn btn--ghost btn--lg" href="/docs">Ver documentação</a>
+    <div class="shell hero__grid">
+      <div class="hero__copy">
+        <h1>PIX no seu checkout, sem reconstruir sua loja</h1>
+        <p class="hero__lede">
+          Uma API para criar sessões de pagamento, um checkout com QR code e copia-e-cola no seu
+          domínio, e um painel para acompanhar tudo — feito para lojas de produtos físicos e
+          infoprodutos que já têm carrinho, estoque e área de membros próprios.
+        </p>
+        <div class="hero__actions">
+          <a class="btn btn--primary btn--lg" href="#cadastro">Criar conta</a>
+          <a class="btn btn--ghost btn--lg" href="/docs">Ver documentação</a>
+        </div>
+        <p class="hero__note">Em fase inicial de homologação com parceiro de pagamento.</p>
       </div>
-      <p class="hero__note">Em fase inicial de homologação com parceiro de pagamento.</p>
+
+      <div class="checkout-mock" aria-hidden="true">
+        <div class="checkout-mock__row">
+          <span>sessão de checkout</span>
+          <span class="checkout-mock__status">aguardando pagamento</span>
+        </div>
+        <div class="checkout-mock__body">
+          <svg class="checkout-mock__qr" viewBox={`0 0 ${QR} ${QR}`}>
+            {
+              eyes.map((e) => (
+                <>
+                  <rect x={e.x} y={e.y} width={EYE} height={EYE} rx="1" />
+                  <rect
+                    x={e.x + 1}
+                    y={e.y + 1}
+                    width={EYE - 2}
+                    height={EYE - 2}
+                    rx="0.6"
+                    class="checkout-mock__qr-cut"
+                  />
+                  <rect x={e.x + 2} y={e.y + 2} width={EYE - 4} height={EYE - 4} rx="0.4" />
+                </>
+              ))
+            }
+            {qrModules.map((m) => <rect x={m.x} y={m.y} width="1" height="1" />)}
+          </svg>
+          <div class="checkout-mock__amount">
+            <span class="checkout-mock__amount-label">Assinatura PRO · exemplo</span>
+            <span class="checkout-mock__amount-value">R$ 149,90</span>
+          </div>
+        </div>
+        <div class="checkout-mock__code">
+          <span>copia e cola</span>
+          <code class="mono">00020126580014BR.GOV.BCB.PIX0136exemplo-titanshub-a1b2c3d…</code>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -111,13 +188,15 @@ const faqs = [
     <div class="shell">
       <h2>Como funciona</h2>
       <p class="section__lede">Da criação da sessão até o saque, em quatro etapas.</p>
-      <ol class="steps">
+      <ol class="ledger">
         {
           steps.map((step, i) => (
-            <li class="steps__item">
-              <span class="steps__index">{String(i + 1).padStart(2, '0')}</span>
-              <h3>{step.title}</h3>
-              <p>{step.text}</p>
+            <li class="ledger__row">
+              <span class="ledger__index mono">{String(i + 1).padStart(2, '0')}</span>
+              <div class="ledger__content">
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </div>
             </li>
           ))
         }
@@ -125,15 +204,17 @@ const faqs = [
     </div>
   </section>
 
-  <section id="recursos" class="section section--alt">
+  <section id="recursos" class="section section--raised">
     <div class="shell">
       <h2>O que vem incluído</h2>
-      <div class="cards">
+      <div class="ledger ledger--split">
         {
           features.map((feature) => (
-            <div class="card">
-              <h3>{feature.title}</h3>
-              <p>{feature.text}</p>
+            <div class="ledger__row">
+              <div class="ledger__content">
+                <h3>{feature.title}</h3>
+                <p>{feature.text}</p>
+              </div>
             </div>
           ))
         }
@@ -141,18 +222,59 @@ const faqs = [
     </div>
   </section>
 
-  <section id="seguranca" class="section">
+  <section id="comparativo" class="section">
+    <div class="shell">
+      <h2>Adquirente tradicional vs TitansHub</h2>
+      <p class="section__lede">Mesma lista de recursos acima, lado a lado com o que ela substitui.</p>
+      <div class="comparison">
+        <div class="comparison__col">
+          <h3 class="comparison__heading">Adquirente tradicional</h3>
+          <ul class="comparison__list">
+            {
+              comparison.before.map((item) => (
+                <li>
+                  <span class="comparison__icon comparison__icon--no" aria-hidden="true">
+                    ✕
+                  </span>
+                  {item}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="comparison__col comparison__col--highlight">
+          <h3 class="comparison__heading">TitansHub</h3>
+          <ul class="comparison__list">
+            {
+              comparison.after.map((item) => (
+                <li>
+                  <span class="comparison__icon comparison__icon--yes" aria-hidden="true">
+                    ✓
+                  </span>
+                  {item}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="seguranca" class="section section--raised">
     <div class="shell">
       <h2>Segurança</h2>
       <p class="section__lede">
         Medidas concretas do desenho do produto — não selos ou promessas genéricas.
       </p>
-      <div class="cards cards--2">
+      <div class="ledger ledger--split">
         {
           securityPoints.map((point) => (
-            <div class="card card--security">
-              <h3>{point.title}</h3>
-              <p>{point.text}</p>
+            <div class="ledger__row">
+              <div class="ledger__content">
+                <h3>{point.title}</h3>
+                <p>{point.text}</p>
+              </div>
             </div>
           ))
         }
@@ -160,7 +282,7 @@ const faqs = [
     </div>
   </section>
 
-  <section id="precos" class="section section--alt">
+  <section id="precos" class="section">
     <div class="shell shell--narrow">
       <h2>Preços</h2>
       <div class="pricing-note">
@@ -174,7 +296,7 @@ const faqs = [
     </div>
   </section>
 
-  <section id="faq" class="section">
+  <section id="faq" class="section section--raised">
     <div class="shell shell--narrow">
       <h2>Perguntas frequentes</h2>
       <div class="faq">
@@ -194,41 +316,34 @@ const faqs = [
     <div class="shell cta">
       <h2>Pronto para testar?</h2>
       <p>Crie uma conta e teste o checkout em ambiente sandbox antes de ativar em produção.</p>
-      <a class="btn btn--primary btn--lg" href="#">Criar conta</a>
+      <a class="btn btn--primary btn--lg" href="https://app.titanshub.com.br/register">Criar conta</a>
     </div>
   </section>
 </SiteLayout>
 
 <style>
   .hero {
-    padding-block: 88px 64px;
-    border-bottom: 1px solid var(--border);
-    background:
-      radial-gradient(ellipse 800px 400px at 20% -10%, var(--brand-soft), transparent),
-      var(--bg);
+    padding-block: 72px 80px;
+    border-bottom: 1px solid var(--ink-line-soft);
   }
-  .hero__inner {
-    max-width: 760px;
+  .hero__grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 56px;
+    align-items: center;
   }
-  .eyebrow {
-    color: var(--brand);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    margin: 0 0 16px;
+  .hero__copy {
+    max-width: 560px;
   }
   h1 {
-    font-size: clamp(32px, 5vw, 52px);
+    font-size: clamp(34px, 4.2vw, 50px);
     line-height: 1.08;
-    letter-spacing: -0.02em;
     margin: 0 0 20px;
   }
   .hero__lede {
-    font-size: 18px;
-    line-height: 1.6;
-    color: var(--text-secondary);
-    max-width: 620px;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--muted);
     margin: 0 0 32px;
   }
   .hero__actions {
@@ -239,98 +354,225 @@ const faqs = [
   .hero__note {
     margin-top: 20px;
     font-size: 13px;
-    color: var(--text-muted);
+    color: var(--faint);
+  }
+
+  /* Mockup do checkout */
+  .checkout-mock {
+    background: var(--ink-raised);
+    border: 1px solid var(--ink-line-soft);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .checkout-mock__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--ink-line-soft);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .checkout-mock__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #eab308;
+  }
+  .checkout-mock__status::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .checkout-mock__body {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    padding: 24px;
+  }
+  .checkout-mock__qr {
+    width: 128px;
+    height: 128px;
+    flex-shrink: 0;
+    fill: var(--paper);
+  }
+  .checkout-mock__qr-cut {
+    fill: var(--ink-raised);
+  }
+  .checkout-mock__amount {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .checkout-mock__amount-label {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .checkout-mock__amount-value {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 30px;
+    font-weight: 600;
+  }
+  .checkout-mock__code {
+    padding: 16px 18px;
+    border-top: 1px solid var(--ink-line-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .checkout-mock__code span {
+    font-size: 12px;
+    color: var(--faint);
+  }
+  .checkout-mock__code code {
+    font-size: 12px;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .section {
     padding-block: 72px;
   }
-  .section--alt {
-    background: var(--bg-elevated);
-    border-block: 1px solid var(--border);
+  .section--raised {
+    background: var(--ink-raised);
+    border-block: 1px solid var(--ink-line-soft);
   }
   .shell--narrow {
     max-width: 720px;
   }
   h2 {
-    font-size: clamp(24px, 3vw, 32px);
-    letter-spacing: -0.01em;
+    font-size: clamp(26px, 3vw, 34px);
     margin: 0 0 12px;
   }
   .section__lede {
-    color: var(--text-secondary);
+    color: var(--muted);
     font-size: 16px;
     margin: 0 0 40px;
     max-width: 560px;
   }
 
-  .steps {
+  /* Ledger — linhas separadas por regra fina, nao cards com sombra */
+  .ledger {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
+    border-top: 1px solid var(--ink-line-soft);
   }
-  .steps__item {
-    padding: 24px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+  .ledger__row {
+    display: flex;
+    gap: 24px;
+    padding-block: 26px;
+    border-bottom: 1px solid var(--ink-line-soft);
   }
-  .steps__index {
-    display: block;
-    color: var(--brand);
-    font-weight: 700;
-    font-size: 13px;
-    margin-bottom: 12px;
-    font-variant-numeric: tabular-nums;
-  }
-  .steps__item h3 {
-    font-size: 16px;
-    margin: 0 0 8px;
-  }
-  .steps__item p {
+  .ledger__index {
+    flex-shrink: 0;
+    width: 32px;
+    color: var(--signal);
     font-size: 14px;
-    color: var(--text-secondary);
-    line-height: 1.55;
+    padding-top: 2px;
+  }
+  .ledger__content h3 {
+    font-size: 18px;
+    margin: 0 0 6px;
+  }
+  .ledger__content p {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.6;
     margin: 0;
+    max-width: 640px;
+  }
+  .ledger--split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .ledger--split .ledger__row {
+    border-right: 1px solid var(--ink-line-soft);
+  }
+  .ledger--split .ledger__row:nth-child(2n) {
+    border-right: none;
+  }
+  .ledger--split .ledger__row {
+    padding-inline: 24px;
+  }
+  .ledger--split .ledger__row:nth-child(odd) {
+    padding-left: 0;
+  }
+  .ledger--split .ledger__row:nth-child(2n) {
+    padding-right: 0;
   }
 
-  .cards {
+  /* Comparativo */
+  .comparison {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--ink-line-soft);
+    border: 1px solid var(--ink-line-soft);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
   }
-  .cards--2 {
-    grid-template-columns: repeat(2, 1fr);
+  .comparison__col {
+    padding: 28px;
+    background: var(--ink);
   }
-  .card {
-    padding: 24px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+  .comparison__col--highlight {
+    background: var(--ink-raised);
   }
-  .section--alt .card {
-    background: var(--bg-elevated-2);
+  .comparison__heading {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0 0 20px;
+    color: var(--faint);
   }
-  .card--security {
-    background: var(--bg-elevated);
+  .comparison__col--highlight .comparison__heading {
+    color: var(--signal);
   }
-  .card h3 {
-    font-size: 16px;
-    margin: 0 0 8px;
-  }
-  .card p {
-    font-size: 14px;
-    color: var(--text-secondary);
-    line-height: 1.55;
+  .comparison__list {
+    list-style: none;
     margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .comparison__list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .comparison__col--highlight .comparison__list li {
+    color: var(--paper);
+  }
+  .comparison__icon {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    font-size: 12px;
+    line-height: 1;
+    margin-top: 1px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .comparison__icon--no {
+    color: var(--faint);
+  }
+  .comparison__icon--yes {
+    color: var(--signal);
   }
 
   .pricing-note {
-    background: var(--bg);
-    border: 1px solid var(--border);
+    border: 1px solid var(--ink-line-soft);
     border-radius: var(--radius-lg);
     padding: 32px;
     display: flex;
@@ -339,7 +581,7 @@ const faqs = [
     align-items: flex-start;
   }
   .pricing-note p {
-    color: var(--text-secondary);
+    color: var(--muted);
     line-height: 1.6;
     margin: 0;
     font-size: 15px;
@@ -348,18 +590,16 @@ const faqs = [
   .faq {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    border-top: 1px solid var(--ink-line-soft);
   }
   .faq__item {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: 16px 20px;
+    border-bottom: 1px solid var(--ink-line-soft);
+    padding-block: 18px;
   }
   .faq__item summary {
     cursor: pointer;
-    font-weight: 600;
-    font-size: 15px;
+    font-weight: 500;
+    font-size: 16px;
     list-style: none;
     display: flex;
     justify-content: space-between;
@@ -370,52 +610,63 @@ const faqs = [
   }
   .faq__item summary::after {
     content: '+';
-    color: var(--brand);
+    color: var(--signal);
     font-size: 20px;
     line-height: 1;
     margin-left: 16px;
+    font-family: 'IBM Plex Mono', monospace;
   }
   .faq__item[open] summary::after {
     content: '−';
   }
   .faq__item p {
     margin: 14px 0 0;
-    color: var(--text-secondary);
+    color: var(--muted);
     font-size: 14px;
     line-height: 1.6;
+    max-width: 620px;
   }
 
   .section--cta {
     padding-block: 96px;
+    border-top: 1px solid var(--ink-line-soft);
   }
   .cta {
-    text-align: center;
     max-width: 560px;
   }
   .cta p {
-    color: var(--text-secondary);
+    color: var(--muted);
     font-size: 16px;
     margin: 12px 0 32px;
   }
-  .cta .btn {
-    margin-inline: auto;
-  }
 
-  @media (max-width: 860px) {
-    .steps {
-      grid-template-columns: 1fr 1fr;
+  @media (max-width: 900px) {
+    .hero__grid {
+      grid-template-columns: 1fr;
     }
-    .cards,
-    .cards--2 {
+    .checkout-mock {
+      max-width: 420px;
+    }
+  }
+  @media (max-width: 860px) {
+    .ledger--split {
+      grid-template-columns: 1fr;
+    }
+    .ledger--split .ledger__row {
+      border-right: none !important;
+      padding-inline: 0 !important;
+    }
+    .comparison {
       grid-template-columns: 1fr;
     }
   }
   @media (max-width: 560px) {
-    .steps {
-      grid-template-columns: 1fr;
-    }
     .hero {
-      padding-block: 56px 40px;
+      padding-block: 48px 56px;
+    }
+    .checkout-mock__body {
+      flex-direction: column;
+      align-items: flex-start;
     }
   }
 </style>

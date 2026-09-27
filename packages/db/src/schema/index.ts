@@ -5,6 +5,7 @@
  * T07 (ledger) e das tarefas correspondentes — só "identidade" existe até T04.
  */
 export * from './auth.js';
+export * from './email.js';
 export * from './events.js';
 export * from './identity.js';
 export * from './ledger.js';

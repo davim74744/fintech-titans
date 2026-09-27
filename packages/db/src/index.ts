@@ -1,6 +1,7 @@
 export * from './bootstrap-runtime-role.js';
 export * from './client.js';
 export * from './context.js';
+export * from './events/enqueue-email.js';
 export * from './events/enqueue-outbox-event.js';
 export * from './events/record-inbox-event.js';
 export * from './ledger/post-journal.js';
