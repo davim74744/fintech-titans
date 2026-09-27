@@ -31,6 +31,7 @@ beforeAll(async () => {
     id: adminId,
     name: 'Admin',
     email: 'admin@example.com',
+    phone: '5511999999999',
     createdAt: new Date(),
     updatedAt: new Date(),
   });
