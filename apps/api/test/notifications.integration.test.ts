@@ -66,7 +66,12 @@ function client() {
 
 async function signUpAndSignIn(email: string, password = 'correct horse battery staple 1') {
   const c = client();
-  await c.post('/api/auth/sign-up/email', { name: email.split('@')[0], email, password });
+  await c.post('/api/auth/sign-up/email', {
+    name: email.split('@')[0],
+    email,
+    password,
+    phone: '5511999999999',
+  });
   const { response } = await c.post('/api/auth/sign-in/email', { email, password });
   expect(response.status).toBe(200);
   return c;

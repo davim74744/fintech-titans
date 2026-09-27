@@ -95,6 +95,7 @@ async function signUp(email: string, password = 'correct horse battery staple 1'
     name: email.split('@')[0],
     email,
     password,
+    phone: '5511999999999',
   });
   return { client: c, status: signUp.response.status, body: signUp.body };
 }
@@ -105,6 +106,7 @@ async function makePlatformAdmin(email: string) {
     name: email.split('@')[0],
     email,
     password: 'admin pw 12345',
+    phone: '5511999999999',
   });
   const me = await c.get('/api/me');
   const userId = me.body.user.id as string;
@@ -199,6 +201,7 @@ describe('turnstile-config', () => {
           name: 'good-token',
           email: 'good-token@example.com',
           password: 'correct horse battery staple 1',
+          phone: '5511999999999',
         },
         { 'x-turnstile-token': 'real-looking-token' },
       );

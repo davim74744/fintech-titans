@@ -228,7 +228,12 @@ export const authOptions = {
   // existe em vez de aceitar a limitação "aceitável pra v1" indefinidamente.
   secondaryStorage: redisSecondaryStorage,
   rateLimit: {
-    enabled: true,
+    // `!== 'test'` (não `=== 'production'`): sandbox/staging roda com
+    // `NODE_ENV=development` (infra/compose.yml) e precisa da proteção
+    // igual; só o Vitest (que seta `NODE_ENV=test` sozinho) fica de fora —
+    // os testes de integração criam várias contas em sequência rápida, no
+    // mesmo IP (127.0.0.1), e estourariam a janela de 3 tentativas/10s.
+    enabled: process.env.NODE_ENV !== 'test',
     storage: 'secondary-storage',
   },
   // Achado real (auditoria de segurança do login, item 7/8): nenhum login

@@ -77,6 +77,7 @@ async function signUpAndSignIn(email: string, password = 'correct horse battery 
     name: email.split('@')[0],
     email,
     password,
+    phone: '5511999999999',
   });
   if (signUp.response.status >= 400) {
     console.error('sign-up failed', signUp.response.status, signUp.body);
