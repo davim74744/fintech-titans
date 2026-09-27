@@ -97,28 +97,26 @@ async function signUp(email: string, password = 'correct horse battery staple 1'
     password,
     phone: '5511999999999',
   });
-  return { client: c, status: signUp.response.status, body: signUp.body };
-}
 
-async function makePlatformAdmin(email: string) {
-  const c = client();
-  const password = 'admin pw 12345';
-  await c.post('/api/auth/sign-up/email', {
-    name: email.split('@')[0],
-    email,
-    password,
-    phone: '5511999999999',
-  });
-
-  const { schema, withRequestContext } = await import('@fintech-titans/db');
+  const { schema } = await import('@fintech-titans/db');
   const { db } = await import('../src/db.js');
   const { eq } = await import('drizzle-orm');
   // Sign-in exige e-mail verificado (`requireEmailVerification: true`,
   // auth-config.ts) — sem clicar em link nenhum, marcamos isso direto no
-  // banco pra simular "usuário já confirmou o e-mail" e conseguir logar.
+  // banco pra simular "usuário já confirmou o e-mail" e conseguir logar
+  // (chamadas seguintes com `client` precisam de sessão de verdade, não só
+  // do cadastro em si).
   await db.update(schema.user).set({ emailVerified: true }).where(eq(schema.user.email, email));
   await c.post('/api/auth/sign-in/email', { email, password });
 
+  return { client: c, status: signUp.response.status, body: signUp.body };
+}
+
+async function makePlatformAdmin(email: string) {
+  const { client: c } = await signUp(email, 'admin pw 12345');
+
+  const { schema, withRequestContext } = await import('@fintech-titans/db');
+  const { db } = await import('../src/db.js');
   const me = await c.get('/api/me');
   const userId = me.body.user.id as string;
 

@@ -169,6 +169,12 @@ describe('MFA e elevação de plataforma', () => {
     const target = await signUpAndSignIn('grace@example.com', 'correct horse battery staple 3');
     const meTarget = await target.get('/api/me');
     const targetUserId = meTarget.body.user.id as string;
+    // platform.service.ts (item 3/8 da auditoria de segurança do login):
+    // conceder papel de plataforma exige que o ALVO já tenha 2FA próprio
+    // habilitado, não só quem concede.
+    await target.post('/api/auth/two-factor/enable', {
+      password: 'correct horse battery staple 3',
+    });
 
     // Bootstrap direto no banco (mesmo mecanismo do script de operação, sem
     // passar pela API) — mas ainda sujeito a RLS via app_runtime, com
