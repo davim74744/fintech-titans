@@ -112,10 +112,7 @@ function AuthLayout({ hideBanner, children }: { hideBanner?: boolean; children: 
        * enorme, não a imagem visível, deixando tudo puxado pra esquerda. */}
       <picture className="ttx-login-split__logo">
         <source media="(min-width: 1025px)" srcSet={banner} />
-        <img
-          src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="
-          alt=""
-        />
+        <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" />
       </picture>
     </div>
   );
@@ -578,11 +575,7 @@ function CountryFlag({ iso2, className }: { iso2: string; className: string }) {
 }
 
 function normalizeForSearch(text: string): string {
-  return text
-    .trim()
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '');
+  return text.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 }
 
 /**
@@ -610,7 +603,8 @@ function CountryPicker({
   const normalizedQuery = normalizeForSearch(query);
   const filtered = normalizedQuery
     ? COUNTRIES.filter(
-        (c) => normalizeForSearch(c.name).includes(normalizedQuery) || c.dial.includes(normalizedQuery),
+        (c) =>
+          normalizeForSearch(c.name).includes(normalizedQuery) || c.dial.includes(normalizedQuery),
       )
     : COUNTRIES;
 

@@ -33,6 +33,7 @@ async function seedUser(id: string, email: string) {
     id,
     name: email,
     email,
+    phone: '5511999999999',
     createdAt: new Date(),
     updatedAt: new Date(),
   });

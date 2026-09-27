@@ -47,6 +47,7 @@
    * fim ERRADO (desta caixa) em vez do fim de verdade. `dvh` mede a
    * viewport visível de verdade, incluindo esses estados. */
   min-height: 100vh;
+  /* biome-ignore lint/suspicious/noDuplicateProperties: fallback proposital — navegador sem suporte a dvh fica com vh, com suporte dvh ganha por vir depois (ver comentário acima). */
   min-height: 100dvh;
   overflow: hidden;
   display: flex;
@@ -448,7 +449,7 @@
   cursor: pointer;
 }
 .ttx-country-picker__item:hover,
-.ttx-country-picker__item[aria-selected='true'] {
+.ttx-country-picker__item[aria-selected="true"] {
   background: var(--ttx-bg-elevated-2);
 }
 .ttx-country-picker__item-name {

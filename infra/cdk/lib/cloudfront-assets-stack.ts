@@ -75,7 +75,11 @@ export class CloudFrontAssetsStack extends Stack {
     this.distribution = new cloudfront.Distribution(this, 'AssetsDistribution', {
       comment: 'TitansHub - CDN de assets (S3, uploads/exports)',
       domainNames: [props.cdnDomainName],
-      certificate: acm.Certificate.fromCertificateArn(this, 'CdnCertificate', props.cdnCertificateArn),
+      certificate: acm.Certificate.fromCertificateArn(
+        this,
+        'CdnCertificate',
+        props.cdnCertificateArn,
+      ),
       minimumProtocolVersion: cloudfront.SecurityPolicyProtocol.TLS_V1_2_2021,
       defaultBehavior: {
         origin: S3BucketOrigin.withOriginAccessControl(assetsBucket),

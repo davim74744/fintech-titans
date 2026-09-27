@@ -48,7 +48,7 @@ beforeAll(async () => {
   // Só intercepta a chamada pro Cloudflare (verify-turnstile.ts) — tudo mais
   // (incluindo as chamadas do próprio TestClient pro servidor de teste, no
   // mesmo processo) passa direto pro fetch real.
-  global.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+  global.fetch = (async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input.toString();
     if (url === SITEVERIFY_URL && mockSiteverifyResult) {
       return new Response(JSON.stringify(mockSiteverifyResult), {
