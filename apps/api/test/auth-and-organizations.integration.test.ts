@@ -4,6 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import type { StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { RedisContainer, type StartedRedisContainer } from '@testcontainers/redis';
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { TestClient } from './client.js';
 import { startTestDatabase } from './setup.js';
@@ -71,6 +72,16 @@ function client() {
   return new TestClient(baseUrl);
 }
 
+// Sign-in exige e-mail verificado (`requireEmailVerification: true`,
+// auth-config.ts) — sem clicar em link nenhum, o jeito mais direto de um
+// teste de integração simular "usuário já confirmou o e-mail" é marcar isso
+// direto no banco.
+async function verifyEmail(email: string) {
+  const { schema } = await import('@fintech-titans/db');
+  const { db } = await import('../src/db.js');
+  await db.update(schema.user).set({ emailVerified: true }).where(eq(schema.user.email, email));
+}
+
 async function signUpAndSignIn(email: string, password = 'correct horse battery staple 1') {
   const c = client();
   const signUp = await c.post('/api/auth/sign-up/email', {
@@ -82,6 +93,7 @@ async function signUpAndSignIn(email: string, password = 'correct horse battery 
   if (signUp.response.status >= 400) {
     console.error('sign-up failed', signUp.response.status, signUp.body);
   }
+  await verifyEmail(email);
   const { response, body } = await c.post('/api/auth/sign-in/email', { email, password });
   if (response.status >= 400) {
     console.error('sign-in failed', response.status, body);

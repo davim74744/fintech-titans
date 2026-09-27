@@ -102,17 +102,26 @@ async function signUp(email: string, password = 'correct horse battery staple 1'
 
 async function makePlatformAdmin(email: string) {
   const c = client();
+  const password = 'admin pw 12345';
   await c.post('/api/auth/sign-up/email', {
     name: email.split('@')[0],
     email,
-    password: 'admin pw 12345',
+    password,
     phone: '5511999999999',
   });
-  const me = await c.get('/api/me');
-  const userId = me.body.user.id as string;
 
   const { schema, withRequestContext } = await import('@fintech-titans/db');
   const { db } = await import('../src/db.js');
+  const { eq } = await import('drizzle-orm');
+  // Sign-in exige e-mail verificado (`requireEmailVerification: true`,
+  // auth-config.ts) — sem clicar em link nenhum, marcamos isso direto no
+  // banco pra simular "usuário já confirmou o e-mail" e conseguir logar.
+  await db.update(schema.user).set({ emailVerified: true }).where(eq(schema.user.email, email));
+  await c.post('/api/auth/sign-in/email', { email, password });
+
+  const me = await c.get('/api/me');
+  const userId = me.body.user.id as string;
+
   await withRequestContext(db, { userId, platformStaff: true }, (tx) =>
     tx.insert(schema.platformRoleAssignments).values({
       userId,

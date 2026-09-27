@@ -86,6 +86,18 @@ afterAll(async () => {
   await redisContainer?.stop();
 });
 
+// Sign-in exige e-mail verificado (`requireEmailVerification: true`,
+// auth-config.ts) — sem clicar em link nenhum, o jeito mais direto de um
+// teste de integração simular "usuário já confirmou o e-mail" é marcar isso
+// direto no banco (mesma conexão dona usada acima, fora de RLS).
+async function verifyEmail(email: string) {
+  const ownerDb = createDb(ownerConnectionUri);
+  await ownerDb
+    .update(schema.user)
+    .set({ emailVerified: true })
+    .where(eq(schema.user.email, email));
+}
+
 async function signUpAndSignIn(
   baseUrl: string,
   email: string,
@@ -98,6 +110,7 @@ async function signUpAndSignIn(
     password,
     phone: '5511999999999',
   });
+  await verifyEmail(email);
   const { response } = await c.post('/api/auth/sign-in/email', { email, password });
   expect(response.status).toBe(200);
   return c;
