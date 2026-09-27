@@ -171,10 +171,16 @@ describe('MFA e elevação de plataforma', () => {
     const targetUserId = meTarget.body.user.id as string;
     // platform.service.ts (item 3/8 da auditoria de segurança do login):
     // conceder papel de plataforma exige que o ALVO já tenha 2FA próprio
-    // habilitado, não só quem concede.
-    await target.post('/api/auth/two-factor/enable', {
+    // habilitado, não só quem concede. Achado real (two-factor/index.mjs):
+    // `/two-factor/enable` sozinho NÃO marca `twoFactorEnabled=true` (só
+    // gera o segredo) a menos que `skipVerificationOnEnable` esteja
+    // configurado (não está aqui) — só o primeiro `/verify-totp` bem-sucedido
+    // confirma o cadastro de verdade e vira a flag.
+    const targetEnable = await target.post('/api/auth/two-factor/enable', {
       password: 'correct horse battery staple 3',
     });
+    const targetSecret = secretFromTotpUri(targetEnable.body.totpURI as string);
+    await target.post('/api/auth/two-factor/verify-totp', { code: totpFromSecret(targetSecret) });
 
     // Bootstrap direto no banco (mesmo mecanismo do script de operação, sem
     // passar pela API) — mas ainda sujeito a RLS via app_runtime, com
